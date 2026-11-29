@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân công task – Đồ án Xác thực chữ ký tay trực tuyến</title>
+<style>
+  :root{--ink:#1f2933;--muted:#5f6b7a;--line:#e3e7ec;--bg:#f7f8fa;--a:#2563eb;--a-bg:#e8f0fe;--b:#0f9d75;--b-bg:#e3f6ef;--c:#8a5a00;--c-bg:#fdf3dc}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:15px}
+  main{max-width:1000px;margin:0 auto;padding:32px 24px 64px}
+  h1{font-size:26px;margin:0 0 4px}
+  h2{font-size:19px;margin:36px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  h3{font-size:16px;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .card.a{border-top:4px solid var(--a)} .card.b{border-top:4px solid var(--b)}
+  .card ul{margin:6px 0 0;padding-left:18px} .card li{margin:3px 0}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .t-a{background:var(--a-bg);color:var(--a)} .t-b{background:var(--b-bg);color:var(--b)} .t-c{background:var(--c-bg);color:var(--c)}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f1f3f6;font-size:13px;color:var(--muted);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  td.w{white-space:nowrap;font-weight:600}
+  .small{font-size:13px;color:var(--muted)}
+  code{background:#f1f3f6;padding:1px 5px;border-radius:4px;font-size:13px}
+  ol.outline{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px 14px 38px;margin:0}
+  ol.outline>li{margin:8px 0;font-weight:600}
+  ol.outline ul{font-weight:400;margin:4px 0;padding-left:18px}
+  ol.outline ul li{margin:2px 0}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0}
+  @media (max-width:720px){.grid{grid-template-columns:1fr}}
+  @media print{body{background:#fff}main{padding:0}.card,table,ol.outline{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Đồ án: Xác thực chữ ký tay trực tuyến (On-line Signature Verification)</h1>
+  <p class="sub">Tài liệu tham khảo chính: <i>Handbook of Biometrics</i>, Chương 10 – Fierrez &amp; Ortega-Garcia · Huấn luyện trên Kaggle, tải mô hình về để tích hợp UI.</p>
+  <div class="legend">
+    <span class="tag t-a">Nguyễn Phước Lợi</span>
+    <span class="tag t-b">Viên Huy Lương</span>
+    <span class="tag t-c">Cả hai</span>
+  </div>
+
+  <h2>1. Hai hướng tiếp cận</h2>
+  <div class="grid">
+    <div class="card a">
+      <h3>Hướng 1 – Học máy cổ điển trên SVC2004</h3>
+      <span class="tag t-a">Nguyễn Phước Lợi</span>
+      <ul>
+        <li>Dữ liệu: SVC2004 Task 1 + Task 2 (40 người × 20 thật + 20 giả, bút trên bảng Wacom)</li>
+        <li>Theo đúng luồng Chương 10: tiền xử lý → trích đặc trưng → enrollment → so khớp → chuẩn hóa điểm</li>
+        <li>3 bộ so khớp: <b>DTW</b>, <b>HMM</b> (GMM-HMM trái-phải), <b>đặc trưng toàn cục + Parzen/Mahalanobis</b></li>
+        <li>Kết hợp điểm bằng luật sum / max</li>
+        <li>Mô hình riêng cho từng người (writer-dependent), 5 chữ ký để đăng ký</li>
+      </ul>
+    </div>
+    <div class="card b">
+      <h3>Hướng 2 – Học sâu trên MOBISIG</h3>
+      <span class="tag t-b">Viên Huy Lương</span>
+      <ul>
+        <li>Dữ liệu: MOBISIG (83 người × 45 thật + 20 giả, ký bằng ngón tay trên tablet)</li>
+        <li>Mô hình chung cho mọi người (writer-independent): chia train/test <b>theo người</b></li>
+        <li>Mạng <b>Siamese BiGRU/LSTM</b> (có thể thử TA-RNN = DTW + RNN như DeepSign)</li>
+        <li>Loss: contrastive hoặc triplet; huấn luyện GPU trên Kaggle</li>
+        <li>Baseline DTW trên MOBISIG (dùng lại module của Lợi) để so sánh</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>2. Phân công chi tiết</h2>
+  <table>
+    <tr><th style="width:34%">Task</th><th>Nội dung</th><th style="width:16%">Người làm</th></tr>
+    <tr><td><b>T0. Chuẩn bị</b></td><td>Tải SVC2004 + MOBISIG vào <code>dataset/</code>, tạo Kaggle Dataset, thống nhất cấu trúc thư mục &amp; quy ước code</td><td><span class="tag t-c">Cả hai</span></td></tr>
+    <tr><td><b>T1. Module đánh giá dùng chung</b></td><td>Hàm tính FAR, FRR, <b>EER</b>, vẽ đường <b>DET/ROC</b>; giao thức random vs. skilled forgery</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td><b>T2. Đọc &amp; tiền xử lý SVC2004</b></td><td>Parser file <code>.txt</code>; lọc Gaussian, trừ tâm khối, chuẩn hóa kích thước, xoay</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td><b>T3. Trích đặc trưng SVC2004</b></td><td>14 hàm thời gian (x, y, p, θ, v, ρ, a + đạo hàm) và ~40 đặc trưng toàn cục (Bảng 10.1)</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td><b>T4. DTW · HMM · Parzen</b></td><td>Cài 3 bộ so khớp, chuẩn hóa điểm (chung / theo người), fusion sum &amp; max</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td><b>T5. Thí nghiệm SVC2004</b></td><td>So sánh 3 phương pháp + fusion; thay số mẫu train (3/5/10); thay số đặc trưng toàn cục</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td><b>T6. Đọc &amp; tiền xử lý MOBISIG</b></td><td>Parser CSV; chọn kênh (x, y, pressure, finger area, vx, vy…), chuẩn hóa, padding/cắt độ dài</td><td><span class="tag t-b">Lương</span></td></tr>
+    <tr><td><b>T7. Mô hình học sâu</b></td><td>Siamese BiGRU/LSTM, tạo cặp/triplet (thật–thật, thật–giả), huấn luyện trên Kaggle, early stopping</td><td><span class="tag t-b">Lương</span></td></tr>
+    <tr><td><b>T8. Thí nghiệm MOBISIG</b></td><td>EER trên người chưa thấy; so với baseline DTW; ablation (số kênh, kiến trúc, loss)</td><td><span class="tag t-b">Lương</span></td></tr>
+    <tr><td><b>T9. Xuất mô hình</b></td><td>Lưu mô hình + tham số chuẩn hóa + ngưỡng: <code>.pkl</code> (hướng 1), <code>.pt</code>/<code>.onnx</code> (hướng 2); viết hàm <code>verify()</code> thống nhất</td><td><span class="tag t-c">Cả hai</span></td></tr>
+    <tr><td><b>T10. UI demo</b></td><td>Canvas web ghi nét ký (Pointer Events) + API <code>/enroll</code>, <code>/verify</code>; chọn mô hình hướng 1 hoặc 2</td><td><span class="tag t-c">Cả hai</span><br><span class="small">Lợi: backend · Lương: frontend</span></td></tr>
+    <tr><td><b>T11. Báo cáo</b></td><td>Viết theo mục 4 bên dưới (mỗi người viết phần mình làm)</td><td><span class="tag t-c">Cả hai</span></td></tr>
+    <tr><td><b>T12. Slide</b></td><td>Theo mục 5; mỗi người trình bày phần mình</td><td><span class="tag t-c">Cả hai</span></td></tr>
+  </table>
+
+  <h2>3. Tiến độ (10 tuần)</h2>
+  <table>
+    <tr><th style="width:12%">Tuần</th><th>Nguyễn Phước Lợi</th><th>Viên Huy Lương</th></tr>
+    <tr><td class="w">1</td><td colspan="2">T0 – Chuẩn bị dữ liệu, đọc Chương 10, thống nhất giao thức đánh giá</td></tr>
+    <tr><td class="w">2</td><td>T1, T2</td><td>T6 + tìm hiểu Siamese / DeepSign</td></tr>
+    <tr><td class="w">3</td><td>T3</td><td>T6 (tạo cặp/triplet), dựng mô hình T7</td></tr>
+    <tr><td class="w">4–5</td><td>T4</td><td>T7 – huấn luyện &amp; tinh chỉnh trên Kaggle</td></tr>
+    <tr><td class="w">6</td><td>T5</td><td>T8 (dùng module T1 + DTW của Lợi)</td></tr>
+    <tr><td class="w">7</td><td colspan="2">T9 – Xuất mô hình, chốt bảng kết quả</td></tr>
+    <tr><td class="w">8</td><td>T10 backend</td><td>T10 frontend</td></tr>
+    <tr><td class="w">9</td><td colspan="2">T11 – Viết báo cáo</td></tr>
+    <tr><td class="w">10</td><td colspan="2">T12 – Slide, tập dượt demo, dự phòng</td></tr>
+  </table>
+
+  <h2>4. Dàn ý báo cáo</h2>
+  <ol class="outline">
+    <li>Tổng quan <span class="tag t-a">Lợi</span>
+      <ul><li>Sinh trắc học hành vi; chữ ký online vs. offline</li><li>Lịch sử, ứng dụng, thách thức (biến thiên nội lớp, random/skilled forgery)</li><li>Mục tiêu &amp; phạm vi đồ án</li></ul></li>
+    <li>Cơ sở lý thuyết
+      <ul><li>2.1 Kiến trúc hệ thống theo Chương 10; tiền xử lý; feature- vs. function-based <span class="tag t-a">Lợi</span></li>
+          <li>2.2 DTW, HMM, Parzen window, chuẩn hóa điểm, fusion <span class="tag t-a">Lợi</span></li>
+          <li>2.3 RNN/LSTM/GRU, mạng Siamese, contrastive/triplet loss, TA-RNN <span class="tag t-b">Lương</span></li></ul></li>
+    <li>Dữ liệu &amp; giao thức đánh giá
+      <ul><li>3.1 SVC2004 <span class="tag t-a">Lợi</span> · 3.2 MOBISIG <span class="tag t-b">Lương</span></li>
+          <li>3.3 Chỉ số FAR, FRR, EER, DET; writer-dependent vs. writer-independent <span class="tag t-c">Cả hai</span></li></ul></li>
+    <li>Cài đặt
+      <ul><li>4.1 Hướng 1 – pipeline cổ điển trên SVC2004 <span class="tag t-a">Lợi</span></li>
+          <li>4.2 Hướng 2 – mô hình học sâu trên MOBISIG, huấn luyện trên Kaggle <span class="tag t-b">Lương</span></li></ul></li>
+    <li>Kết quả &amp; thảo luận
+      <ul><li>5.1 Kết quả SVC2004 <span class="tag t-a">Lợi</span> · 5.2 Kết quả MOBISIG <span class="tag t-b">Lương</span></li>
+          <li>5.3 So sánh: cổ điển vs. học sâu, bút vs. ngón tay, ít vs. nhiều dữ liệu <span class="tag t-c">Cả hai</span></li></ul></li>
+    <li>Ứng dụng demo <span class="tag t-c">Cả hai</span>
+      <ul><li>Kiến trúc (canvas → API → mô hình), luồng đăng ký &amp; xác thực, ảnh chụp màn hình</li></ul></li>
+    <li>Kết luận &amp; hướng phát triển <span class="tag t-c">Cả hai</span>
+      <ul><li>Kết quả đạt được, hạn chế; vấn đề mở (Mục 10.5): biến thiên theo thời gian, đặc trưng theo người, đa cấp</li></ul></li>
+    <li>Tài liệu tham khảo <span class="tag t-c">Cả hai</span></li>
+  </ol>
+
+  <h2>5. Dàn ý slide (~15–18 slide)</h2>
+  <table>
+    <tr><th style="width:12%">Slide</th><th>Nội dung</th><th style="width:16%">Trình bày</th></tr>
+    <tr><td class="w">1–3</td><td>Tiêu đề · Đặt vấn đề (online vs. offline, các loại giả mạo) · Mục tiêu &amp; hai hướng tiếp cận</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td class="w">4–5</td><td>Hai bộ dữ liệu &amp; giao thức đánh giá (EER, DET)</td><td><span class="tag t-c">Cả hai</span></td></tr>
+    <tr><td class="w">6–9</td><td>Hướng 1: kiến trúc hệ thống · đặc trưng · DTW/HMM/Parzen · kết quả SVC2004</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td class="w">10–13</td><td>Hướng 2: Siamese RNN · cách tạo cặp/triplet · huấn luyện · kết quả MOBISIG</td><td><span class="tag t-b">Lương</span></td></tr>
+    <tr><td class="w">14</td><td>So sánh &amp; thảo luận</td><td><span class="tag t-c">Cả hai</span></td></tr>
+    <tr><td class="w">15–16</td><td>Demo trực tiếp (ký thật / ký giả)</td><td><span class="tag t-b">Lương</span></td></tr>
+    <tr><td class="w">17–18</td><td>Kết luận, hướng phát triển · Q&amp;A</td><td><span class="tag t-a">Lợi</span></td></tr>
+  </table>
+
+  <h2>6. Cấu trúc thư mục đề xuất</h2>
+<pre class="card" style="font-size:13px;margin:0">online-signature-verification/
+├── dataset/                      SVC2004/, MOBISIG/
+├── svc2004_classical.ipynb       Hướng 1 – Lợi
+├── mobisig_deep.ipynb            Hướng 2 – Lương
+├── models/                       mô hình tải về từ Kaggle (.pkl, .pt/.onnx)
+├── app/                          UI + API (làm sau)
+└── docs/                         báo cáo, slide</pre>
+</main>
+</body>
+</html>
