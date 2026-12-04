@@ -30,6 +30,9 @@
   ol.outline>li{margin:8px 0;font-weight:600}
   ol.outline ul{font-weight:400;margin:4px 0;padding-left:18px}
   ol.outline ul li{margin:2px 0}
+  .ref{font-size:13px;background:#f7f8fa;border-left:3px solid var(--line);padding:6px 10px;margin:8px 0 4px;border-radius:4px}
+  ol.refs{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px 14px 40px;margin:0;font-size:14px}
+  ol.refs li{margin:6px 0}
   .legend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0}
   @media (max-width:720px){.grid{grid-template-columns:1fr}}
   @media print{body{background:#fff}main{padding:0}.card,table,ol.outline{break-inside:avoid}}
@@ -38,35 +41,37 @@
 <body>
 <main>
   <h1>Đồ án: Xác thực chữ ký tay trực tuyến (On-line Signature Verification)</h1>
-  <p class="sub">Tài liệu tham khảo chính: <i>Handbook of Biometrics</i>, Chương 10 – Fierrez &amp; Ortega-Garcia · Huấn luyện trên Kaggle, tải mô hình về để tích hợp UI.</p>
+  <p class="sub">Bài báo nền tảng: Tolosana et al., <i>Exploring Recurrent Neural Networks for On-Line Handwritten Signature Biometrics</i>, IEEE Access 2018 [1] · Dữ liệu: MOBISIG [2] · Huấn luyện trên Kaggle, tải mô hình về để tích hợp UI.</p>
   <div class="legend">
     <span class="tag t-a">Nguyễn Phước Lợi</span>
     <span class="tag t-b">Viên Huy Lương</span>
     <span class="tag t-c">Cả hai</span>
   </div>
 
-  <h2>1. Hai hướng tiếp cận</h2>
+  <h2>1. Hướng tiếp cận và cách chia việc</h2>
+  <p class="ref"><b>Hướng duy nhất:</b> Cài đặt lại mạng <b>Siamese RNN</b> của [1] (LSTM, GRU, BLSTM, BGRU) và áp dụng cho <b>MOBISIG</b>: 83 người × 45 chữ ký thật + 20 chữ ký giả skilled, ký bằng ngón tay trên thiết bị di động [2]. Mô hình chung cho mọi người (writer-independent), chia train/test <b>theo người</b>. Mạng học độ khác biệt từ <b>cặp chữ ký</b> (thật–thật, thật–giả). So sánh với baseline DTW và với EER công bố trong [2].</p>
+  <p class="small">Chia theo hai nửa của hệ thống: <b>dữ liệu, đặc trưng &amp; baseline</b> (Lợi) và <b>mô hình, huấn luyện &amp; đánh giá</b> (Lương). Hai nửa gặp nhau ở bộ tạo cặp chữ ký và ở bảng kết quả chung.</p>
   <div class="grid">
     <div class="card a">
-      <h3>Hướng 1 – Học máy cổ điển trên SVC2004</h3>
+      <h3>Dữ liệu, đặc trưng &amp; baseline</h3>
       <span class="tag t-a">Nguyễn Phước Lợi</span>
       <ul>
-        <li>Dữ liệu: SVC2004 Task 1 + Task 2 (40 người × 20 thật + 20 giả, bút trên bảng Wacom)</li>
-        <li>Theo đúng luồng Chương 10: tiền xử lý → trích đặc trưng → enrollment → so khớp → chuẩn hóa điểm</li>
-        <li>3 bộ so khớp: <b>DTW</b>, <b>HMM</b> (GMM-HMM trái-phải), <b>đặc trưng toàn cục + Parzen/Mahalanobis</b></li>
-        <li>Kết hợp điểm bằng luật sum / max</li>
-        <li>Mô hình riêng cho từng người (writer-dependent), 5 chữ ký để đăng ký</li>
+        <li>Đọc CSV MOBISIG, tiền xử lý, xử lý độ dài chuỗi</li>
+        <li>23 hàm thời gian theo Bảng I của [1] + kênh riêng của MOBISIG (finger area, gia tốc kế, con quay)</li>
+        <li>Baseline <b>DTW</b> để so sánh, như [1]</li>
+        <li>Thí nghiệm về <b>đầu vào</b>: số hàm, kênh cảm biến, số mẫu đăng ký, ghép DTW + RNN</li>
+        <li>Mở rộng (nếu kịp): <b>TA-RNN</b> = căn chỉnh DTW + RNN, theo DeepSign [3]</li>
       </ul>
     </div>
     <div class="card b">
-      <h3>Hướng 2 – Học sâu trên MOBISIG</h3>
+      <h3>Mô hình, huấn luyện &amp; đánh giá</h3>
       <span class="tag t-b">Viên Huy Lương</span>
       <ul>
-        <li>Dữ liệu: MOBISIG (83 người × 45 thật + 20 giả, ký bằng ngón tay trên tablet)</li>
-        <li>Mô hình chung cho mọi người (writer-independent): chia train/test <b>theo người</b></li>
-        <li>Mạng <b>Siamese BiGRU/LSTM</b> (có thể thử TA-RNN = DTW + RNN như DeepSign)</li>
-        <li>Loss: contrastive hoặc triplet; huấn luyện GPU trên Kaggle</li>
-        <li>Baseline DTW trên MOBISIG (dùng lại module của Lợi) để so sánh</li>
+        <li>Giao thức chia dữ liệu và module đánh giá (FAR, FRR, EER, DET; 1vs1 và 4vs1)</li>
+        <li>Bộ tạo <b>cặp chữ ký</b> cho 3 kịch bản (skilled / random / skilled + random) và DataLoader</li>
+        <li>Mạng <b>Siamese RNN</b> theo Hình 5 của [1], 4 biến thể LSTM, GRU, BLSTM, BGRU</li>
+        <li>Huấn luyện trên Kaggle, chọn epoch trên tập validation</li>
+        <li>Thí nghiệm về <b>mô hình</b>: 4 biến thể × 3 kịch bản (như Bảng II, III của [1])</li>
       </ul>
     </div>
   </div>
@@ -74,17 +79,17 @@
   <h2>2. Phân công chi tiết</h2>
   <table>
     <tr><th style="width:34%">Task</th><th>Nội dung</th><th style="width:16%">Người làm</th></tr>
-    <tr><td><b>T0. Chuẩn bị</b></td><td>Tải SVC2004 + MOBISIG vào <code>dataset/</code>, tạo Kaggle Dataset, thống nhất cấu trúc thư mục &amp; quy ước code</td><td><span class="tag t-c">Cả hai</span></td></tr>
-    <tr><td><b>T1. Module đánh giá dùng chung</b></td><td>Hàm tính FAR, FRR, <b>EER</b>, vẽ đường <b>DET/ROC</b>; giao thức random vs. skilled forgery</td><td><span class="tag t-a">Lợi</span></td></tr>
-    <tr><td><b>T2. Đọc &amp; tiền xử lý SVC2004</b></td><td>Parser file <code>.txt</code>; lọc Gaussian, trừ tâm khối, chuẩn hóa kích thước, xoay</td><td><span class="tag t-a">Lợi</span></td></tr>
-    <tr><td><b>T3. Trích đặc trưng SVC2004</b></td><td>14 hàm thời gian (x, y, p, θ, v, ρ, a + đạo hàm) và ~40 đặc trưng toàn cục (Bảng 10.1)</td><td><span class="tag t-a">Lợi</span></td></tr>
-    <tr><td><b>T4. DTW · HMM · Parzen</b></td><td>Cài 3 bộ so khớp, chuẩn hóa điểm (chung / theo người), fusion sum &amp; max</td><td><span class="tag t-a">Lợi</span></td></tr>
-    <tr><td><b>T5. Thí nghiệm SVC2004</b></td><td>So sánh 3 phương pháp + fusion; thay số mẫu train (3/5/10); thay số đặc trưng toàn cục</td><td><span class="tag t-a">Lợi</span></td></tr>
-    <tr><td><b>T6. Đọc &amp; tiền xử lý MOBISIG</b></td><td>Parser CSV; chọn kênh (x, y, pressure, finger area, vx, vy…), chuẩn hóa, padding/cắt độ dài</td><td><span class="tag t-b">Lương</span></td></tr>
-    <tr><td><b>T7. Mô hình học sâu</b></td><td>Siamese BiGRU/LSTM, tạo cặp/triplet (thật–thật, thật–giả), huấn luyện trên Kaggle, early stopping</td><td><span class="tag t-b">Lương</span></td></tr>
-    <tr><td><b>T8. Thí nghiệm MOBISIG</b></td><td>EER trên người chưa thấy; so với baseline DTW; ablation (số kênh, kiến trúc, loss)</td><td><span class="tag t-b">Lương</span></td></tr>
-    <tr><td><b>T9. Xuất mô hình</b></td><td>Lưu mô hình + tham số chuẩn hóa + ngưỡng: <code>.pkl</code> (hướng 1), <code>.pt</code>/<code>.onnx</code> (hướng 2); viết hàm <code>verify()</code> thống nhất</td><td><span class="tag t-c">Cả hai</span></td></tr>
-    <tr><td><b>T10. UI demo</b></td><td>Canvas web ghi nét ký (Pointer Events) + API <code>/enroll</code>, <code>/verify</code>; chọn mô hình hướng 1 hoặc 2</td><td><span class="tag t-c">Cả hai</span><br><span class="small">Lợi: backend · Lương: frontend</span></td></tr>
+    <tr><td><b>T0. Chuẩn bị</b></td><td>Dữ liệu MOBISIG trong <code>dataset/</code> (đã xong); tạo Kaggle Dataset; đọc [1], [2]; thống nhất giao thức, định dạng dữ liệu trung gian, quy ước code</td><td><span class="tag t-c">Cả hai</span></td></tr>
+    <tr><td><b>T1. Đọc &amp; tiền xử lý MOBISIG</b></td><td>Parser CSV (phân biệt chữ ký thật và chữ ký giả theo tên file); trừ tâm, chuẩn hóa kích thước; xử lý độ dài chuỗi (padding / cắt / nội suy về độ dài cố định)</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td><b>T2. Giao thức &amp; module đánh giá</b></td><td>Chia người dev / validation / eval (~75% / 25% như [1]); chia chữ ký đăng ký / kiểm tra; hàm tính FAR, FRR, <b>EER</b>, vẽ <b>DET</b>; tính điểm 1vs1 và 4vs1 (trung bình điểm với các chữ ký đăng ký)</td><td><span class="tag t-b">Lương</span></td></tr>
+    <tr><td><b>T3. Hàm thời gian</b></td><td>23 hàm thời gian theo Bảng I của [1] (x, y, p, θ, v, ρ, a, đạo hàm, sin, cos, tỉ số nét…) + finger area, gia tốc kế, con quay; chuẩn hóa từng kênh</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td><b>T4. Tạo cặp &amp; DataLoader</b></td><td>Tạo cặp thật–thật, thật–giả skilled, thật–giả random cho 3 kịch bản huấn luyện; cân bằng số cặp hai lớp; DataLoader PyTorch</td><td><span class="tag t-b">Lương</span></td></tr>
+    <tr><td><b>T5. Mô hình Siamese RNN</b></td><td>Cài đặt lại Hình 5 của [1]: 2 nhánh RNN 46 block dùng chung trọng số → nối → RNN 23 block → lớp sigmoid; 4 biến thể LSTM, GRU, BLSTM, BGRU; vòng huấn luyện trên Kaggle, early stopping trên validation</td><td><span class="tag t-b">Lương</span></td></tr>
+    <tr><td><b>T6. Baseline DTW</b></td><td>DTW trên các hàm thời gian; tính điểm theo đúng giao thức T2 để so với Siamese RNN</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td><b>T7. Thí nghiệm</b></td><td>Bảng kết quả chung theo giao thức T2</td><td><span class="tag t-c">Cả hai</span><br><span class="small">Lương: 4 biến thể × 3 kịch bản · Lợi: 11 vs. 23 hàm, thêm kênh cảm biến, số mẫu đăng ký 1/4/10, ghép DTW + RNN, so với [2]</span></td></tr>
+    <tr><td><b>T8. Mở rộng TA-RNN</b></td><td>Căn chỉnh cặp chữ ký bằng DTW trước khi đưa vào RNN, theo DeepSign [3] (chỉ làm nếu kịp)</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td><b>T9. Xuất mô hình</b></td><td>Lưu mô hình <code>.pt</code>/<code>.onnx</code> + tham số chuẩn hóa + ngưỡng; viết hàm <code>enroll()</code>, <code>verify()</code> thống nhất</td><td><span class="tag t-c">Cả hai</span></td></tr>
+    <tr><td><b>T10. UI demo</b></td><td>Canvas web ghi nét ký bằng ngón tay (Pointer Events) + API <code>/enroll</code>, <code>/verify</code>; chọn mô hình hoặc DTW</td><td><span class="tag t-c">Cả hai</span><br><span class="small">Lợi: backend · Lương: frontend</span></td></tr>
     <tr><td><b>T11. Báo cáo</b></td><td>Viết theo mục 4 bên dưới (mỗi người viết phần mình làm)</td><td><span class="tag t-c">Cả hai</span></td></tr>
     <tr><td><b>T12. Slide</b></td><td>Theo mục 5; mỗi người trình bày phần mình</td><td><span class="tag t-c">Cả hai</span></td></tr>
   </table>
@@ -92,12 +97,13 @@
   <h2>3. Tiến độ (10 tuần)</h2>
   <table>
     <tr><th style="width:12%">Tuần</th><th>Nguyễn Phước Lợi</th><th>Viên Huy Lương</th></tr>
-    <tr><td class="w">1</td><td colspan="2">T0 – Chuẩn bị dữ liệu, đọc Chương 10, thống nhất giao thức đánh giá</td></tr>
-    <tr><td class="w">2</td><td>T1, T2</td><td>T6 + tìm hiểu Siamese / DeepSign</td></tr>
-    <tr><td class="w">3</td><td>T3</td><td>T6 (tạo cặp/triplet), dựng mô hình T7</td></tr>
-    <tr><td class="w">4–5</td><td>T4</td><td>T7 – huấn luyện &amp; tinh chỉnh trên Kaggle</td></tr>
-    <tr><td class="w">6</td><td>T5</td><td>T8 (dùng module T1 + DTW của Lợi)</td></tr>
-    <tr><td class="w">7</td><td colspan="2">T9 – Xuất mô hình, chốt bảng kết quả</td></tr>
+    <tr><td class="w">1</td><td colspan="2">T0 – Đọc [1], [2]; chốt giao thức đánh giá và định dạng dữ liệu trung gian</td></tr>
+    <tr><td class="w">2</td><td>T1</td><td>T2</td></tr>
+    <tr><td class="w">3</td><td>T3</td><td>T4</td></tr>
+    <tr><td class="w">4</td><td>T6 – DTW</td><td>T5 – dựng mô hình, chạy thử</td></tr>
+    <tr><td class="w">5</td><td>T6 – chạy DTW theo giao thức; chuẩn bị các bộ đầu vào cho ablation</td><td>T5 – huấn luyện 4 biến thể trên Kaggle</td></tr>
+    <tr><td class="w">6</td><td colspan="2">T7 – Thí nghiệm (mỗi người chạy phần mình, chung bảng kết quả)</td></tr>
+    <tr><td class="w">7</td><td>T8 – TA-RNN (nếu kịp)</td><td>T9 – xuất mô hình, <code>verify()</code>; chốt bảng kết quả</td></tr>
     <tr><td class="w">8</td><td>T10 backend</td><td>T10 frontend</td></tr>
     <tr><td class="w">9</td><td colspan="2">T11 – Viết báo cáo</td></tr>
     <tr><td class="w">10</td><td colspan="2">T12 – Slide, tập dượt demo, dự phòng</td></tr>
@@ -106,47 +112,62 @@
   <h2>4. Dàn ý báo cáo</h2>
   <ol class="outline">
     <li>Tổng quan <span class="tag t-a">Lợi</span>
-      <ul><li>Sinh trắc học hành vi; chữ ký online vs. offline</li><li>Lịch sử, ứng dụng, thách thức (biến thiên nội lớp, random/skilled forgery)</li><li>Mục tiêu &amp; phạm vi đồ án</li></ul></li>
+      <ul><li>Sinh trắc học hành vi; chữ ký online vs. offline; ký bằng bút vs. ngón tay</li><li>Thách thức: biến thiên nội lớp, random / skilled forgery, ít dữ liệu</li><li>Mục tiêu &amp; phạm vi đồ án</li></ul></li>
     <li>Cơ sở lý thuyết
-      <ul><li>2.1 Kiến trúc hệ thống theo Chương 10; tiền xử lý; feature- vs. function-based <span class="tag t-a">Lợi</span></li>
-          <li>2.2 DTW, HMM, Parzen window, chuẩn hóa điểm, fusion <span class="tag t-a">Lợi</span></li>
-          <li>2.3 RNN/LSTM/GRU, mạng Siamese, contrastive/triplet loss, TA-RNN <span class="tag t-b">Lương</span></li></ul></li>
+      <ul><li>2.1 Bài toán xác thực; writer-dependent vs. writer-independent; hàm thời gian <span class="tag t-a">Lợi</span></li>
+          <li>2.2 DTW (baseline) và TA-RNN [3] <span class="tag t-a">Lợi</span></li>
+          <li>2.3 RNN, LSTM, GRU, bidirectional; kiến trúc Siamese theo [1] <span class="tag t-b">Lương</span></li></ul></li>
     <li>Dữ liệu &amp; giao thức đánh giá
-      <ul><li>3.1 SVC2004 <span class="tag t-a">Lợi</span> · 3.2 MOBISIG <span class="tag t-b">Lương</span></li>
-          <li>3.3 Chỉ số FAR, FRR, EER, DET; writer-dependent vs. writer-independent <span class="tag t-c">Cả hai</span></li></ul></li>
+      <ul><li>3.1 MOBISIG, tiền xử lý, hàm thời gian <span class="tag t-a">Lợi</span></li>
+          <li>3.2 Giao thức chia người, tạo cặp, chỉ số FAR, FRR, EER, DET <span class="tag t-b">Lương</span></li></ul></li>
     <li>Cài đặt
-      <ul><li>4.1 Hướng 1 – pipeline cổ điển trên SVC2004 <span class="tag t-a">Lợi</span></li>
-          <li>4.2 Hướng 2 – mô hình học sâu trên MOBISIG, huấn luyện trên Kaggle <span class="tag t-b">Lương</span></li></ul></li>
+      <ul><li>4.1 Pipeline dữ liệu và baseline DTW <span class="tag t-a">Lợi</span></li>
+          <li>4.2 Siamese RNN, huấn luyện trên Kaggle <span class="tag t-b">Lương</span></li></ul></li>
     <li>Kết quả &amp; thảo luận
-      <ul><li>5.1 Kết quả SVC2004 <span class="tag t-a">Lợi</span> · 5.2 Kết quả MOBISIG <span class="tag t-b">Lương</span></li>
-          <li>5.3 So sánh: cổ điển vs. học sâu, bút vs. ngón tay, ít vs. nhiều dữ liệu <span class="tag t-c">Cả hai</span></li></ul></li>
+      <ul><li>5.1 So sánh 4 biến thể × 3 kịch bản huấn luyện <span class="tag t-b">Lương</span></li>
+          <li>5.2 Ablation đầu vào, số mẫu đăng ký, ghép DTW + RNN <span class="tag t-a">Lợi</span></li>
+          <li>5.3 So với DTW, với [2], và với kết quả gốc của [1] (bút vs. ngón tay) <span class="tag t-c">Cả hai</span></li></ul></li>
     <li>Ứng dụng demo <span class="tag t-c">Cả hai</span>
       <ul><li>Kiến trúc (canvas → API → mô hình), luồng đăng ký &amp; xác thực, ảnh chụp màn hình</li></ul></li>
     <li>Kết luận &amp; hướng phát triển <span class="tag t-c">Cả hai</span>
-      <ul><li>Kết quả đạt được, hạn chế; vấn đề mở (Mục 10.5): biến thiên theo thời gian, đặc trưng theo người, đa cấp</li></ul></li>
+      <ul><li>Kết quả đạt được, hạn chế; hướng phát triển (TA-RNN, dữ liệu lớn hơn như DeepSignDB [3], tương thích thiết bị)</li></ul></li>
     <li>Tài liệu tham khảo <span class="tag t-c">Cả hai</span></li>
   </ol>
 
   <h2>5. Dàn ý slide (~15–18 slide)</h2>
   <table>
     <tr><th style="width:12%">Slide</th><th>Nội dung</th><th style="width:16%">Trình bày</th></tr>
-    <tr><td class="w">1–3</td><td>Tiêu đề · Đặt vấn đề (online vs. offline, các loại giả mạo) · Mục tiêu &amp; hai hướng tiếp cận</td><td><span class="tag t-a">Lợi</span></td></tr>
-    <tr><td class="w">4–5</td><td>Hai bộ dữ liệu &amp; giao thức đánh giá (EER, DET)</td><td><span class="tag t-c">Cả hai</span></td></tr>
-    <tr><td class="w">6–9</td><td>Hướng 1: kiến trúc hệ thống · đặc trưng · DTW/HMM/Parzen · kết quả SVC2004</td><td><span class="tag t-a">Lợi</span></td></tr>
-    <tr><td class="w">10–13</td><td>Hướng 2: Siamese RNN · cách tạo cặp/triplet · huấn luyện · kết quả MOBISIG</td><td><span class="tag t-b">Lương</span></td></tr>
-    <tr><td class="w">14</td><td>So sánh &amp; thảo luận</td><td><span class="tag t-c">Cả hai</span></td></tr>
+    <tr><td class="w">1–3</td><td>Tiêu đề · Đặt vấn đề (online vs. offline, các loại giả mạo) · Mục tiêu &amp; bài báo nền tảng [1]</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td class="w">4–5</td><td>Bộ dữ liệu MOBISIG &amp; giao thức đánh giá (EER, DET)</td><td><span class="tag t-c">Cả hai</span></td></tr>
+    <tr><td class="w">6–8</td><td>Tiền xử lý · hàm thời gian · baseline DTW</td><td><span class="tag t-a">Lợi</span></td></tr>
+    <tr><td class="w">9–12</td><td>Siamese RNN · cách tạo cặp · huấn luyện · kết quả 4 biến thể × 3 kịch bản</td><td><span class="tag t-b">Lương</span></td></tr>
+    <tr><td class="w">13–14</td><td>Ablation đầu vào · so sánh với DTW, [2], [1] · thảo luận</td><td><span class="tag t-c">Cả hai</span></td></tr>
     <tr><td class="w">15–16</td><td>Demo trực tiếp (ký thật / ký giả)</td><td><span class="tag t-b">Lương</span></td></tr>
     <tr><td class="w">17–18</td><td>Kết luận, hướng phát triển · Q&amp;A</td><td><span class="tag t-a">Lợi</span></td></tr>
   </table>
 
   <h2>6. Cấu trúc thư mục đề xuất</h2>
 <pre class="card" style="font-size:13px;margin:0">online-signature-verification/
-├── dataset/                      SVC2004/, MOBISIG/
-├── svc2004_classical.ipynb       Hướng 1 – Lợi
-├── mobisig_deep.ipynb            Hướng 2 – Lương
-├── models/                       mô hình tải về từ Kaggle (.pkl, .pt/.onnx)
+├── dataset/                      MOBISIG/ (USER1 … USER83)
+├── src/                          module Python dùng chung
+│   ├── data.py                   T1 – Lợi
+│   ├── time_functions.py         T3 – Lợi
+│   ├── dtw_baseline.py           T6, T8 – Lợi
+│   ├── evaluation.py             T2 – Lương
+│   ├── pairs.py                  T4 – Lương
+│   └── model.py, train.py        T5 – Lương
+├── mobisig_deep.ipynb            notebook chạy trên Kaggle, gọi các module trong src/
+├── models/                       mô hình tải về từ Kaggle (.pt / .onnx)
 ├── app/                          UI + API (làm sau)
 └── docs/                         báo cáo, slide</pre>
+  <p class="small">Tách code ra <code>src/</code> để hai người làm song song trên các file khác nhau, tránh xung đột git khi cùng sửa một notebook.</p>
+
+  <h2>7. Tài liệu tham khảo chính</h2>
+  <ol class="refs">
+    <li>R. Tolosana, R. Vera-Rodriguez, J. Fierrez, J. Ortega-Garcia, “Exploring Recurrent Neural Networks for On-Line Handwritten Signature Biometrics,” <i>IEEE Access</i>, vol. 6, pp. 5128–5138, 2018. doi:10.1109/ACCESS.2018.2793966 <span class="tag t-c">Cả hai – bài báo chính</span></li>
+    <li>M. Antal, L. Z. Szabó, T. Tordai, “Online Signature Verification on MOBISIG Finger-Drawn Signature Corpus,” <i>Mobile Information Systems</i>, 2018, Art. 3127042. doi:10.1155/2018/3127042 <span class="tag t-c">Cả hai – dataset</span></li>
+    <li>R. Tolosana, R. Vera-Rodriguez, J. Fierrez, J. Ortega-Garcia, “DeepSign: Deep On-Line Signature Verification,” <i>IEEE Trans. Biometrics, Behavior, and Identity Science</i>, 2021. doi:10.1109/TBIOM.2021.3054533 <span class="tag t-a">Lợi – mở rộng</span></li>
+  </ol>
 </main>
 </body>
 </html>
