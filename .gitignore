@@ -1,7 +1,12 @@
 # Dữ liệu và mô hình (không đẩy lên GitHub)
 dataset/*
 !dataset/.gitkeep
-models/
+models/*
+!models/.gitkeep
+results/**/*.npz
+results/
+/skills
+/tests
 
 # Python / Jupyter
 __pycache__/
