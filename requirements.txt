@@ -1,4 +1,8 @@
 numpy
 matplotlib
+scipy
+scikit-learn
+hmmlearn
+torch
 jupyter
 pytest
