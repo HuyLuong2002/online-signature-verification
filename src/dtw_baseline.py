@@ -16,15 +16,16 @@ from __future__ import annotations
 
 import argparse
 import csv
-import json
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Sequence
 
 import numpy as np
 
-from .data import Signature, group_by_owner, load_mobisig
+from .data import load_mobisig
+# Re-export để code cũ (`from src.dtw_baseline import eer, build_trials, ...`) vẫn chạy.
+from .evaluation import (SPLITS, Trials, aggregate, build_trials, eer,  # noqa: F401
+                         save_scores, summarize, user_eer)
 from .time_functions import extract
 
 # ---------------------------------------------------------------------------
@@ -102,61 +103,8 @@ def align_pair(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 # ---------------------------------------------------------------------------
-# Chỉ số đánh giá (bản tối giản để chạy độc lập; số liệu chính thức lấy từ evaluation.py)
+# Chấm điểm (giao thức và chỉ số đánh giá nằm ở evaluation.py)
 # ---------------------------------------------------------------------------
-
-def eer(genuine: np.ndarray, impostor: np.ndarray, higher_is_genuine: bool = False) -> float:
-    """EER (%) với ngưỡng chung."""
-    g, im = np.asarray(genuine, float), np.asarray(impostor, float)
-    if higher_is_genuine:
-        g, im = -g, -im
-    # Chấp nhận khi điểm <= ngưỡng.
-    thr = np.unique(np.concatenate([g, im]))
-    frr = 1.0 - np.searchsorted(np.sort(g), thr, side="right") / len(g)
-    far = np.searchsorted(np.sort(im), thr, side="right") / len(im)
-    k = int(np.argmin(np.abs(far - frr)))
-    return 100.0 * float((far[k] + frr[k]) / 2)
-
-
-def user_eer(scores: dict[int, dict[str, np.ndarray]], impostor: str,
-             higher_is_genuine: bool = False) -> float:
-    """aEER (%) theo [2]: trung bình EER của từng người (ngưỡng riêng, chọn a posteriori)."""
-    vals = [eer(s["genuine"], s[impostor], higher_is_genuine) for s in scores.values()]
-    return float(np.mean(vals))
-
-
-# ---------------------------------------------------------------------------
-# Giao thức & chấm điểm
-# ---------------------------------------------------------------------------
-
-@dataclass
-class Trials:
-    enroll: list[Signature]
-    genuine: list[Signature]
-    skilled: list[Signature]
-    random: list[Signature] = field(default_factory=list)
-
-
-def build_trials(sigs: Sequence[Signature], users: Iterable[int] | None = None,
-                 n_enroll: int = 4, test_sessions: Sequence[int] = (2, 3)) -> dict[int, Trials]:
-    """``test_sessions=(2,)`` + ``n_enroll=15`` tái lập đúng giao thức của [2]."""
-    groups = group_by_owner(sigs)
-    users = sorted(groups if users is None else users)
-    first_gen = {u: groups[u]["genuine"][0] for u in users}
-    trials = {}
-    for u in users:
-        gen = groups[u]["genuine"]
-        s1 = [s for s in gen if s.session == 1]
-        if n_enroll > len(s1):
-            raise ValueError(f"Phiên 1 chỉ có {len(s1)} chữ ký thật")
-        trials[u] = Trials(
-            enroll=s1[:n_enroll],
-            genuine=[s for s in gen if s.session in test_sessions],
-            skilled=list(groups[u]["skilled"]),
-            random=[first_gen[v] for v in users if v != u],
-        )
-    return trials
-
 
 def score_trials(trials: dict[int, Trials], feats: dict[str, np.ndarray],
                  band: float | None = None, verbose: bool = True) -> dict[int, dict[str, np.ndarray]]:
@@ -178,23 +126,6 @@ def score_trials(trials: dict[int, Trials], feats: dict[str, np.ndarray],
     return out
 
 
-def aggregate(dist: dict[int, dict[str, np.ndarray]], mode: str = "mean") -> dict[int, dict[str, np.ndarray]]:
-    """``"1vs1"``: giữ mọi cặp; ``"mean"`` / ``"min"``: gộp các chữ ký đăng ký thành 1 điểm."""
-    agg = {"1vs1": lambda m: m.ravel(), "mean": lambda m: m.mean(0), "min": lambda m: m.min(0)}[mode]
-    return {u: {k: agg(v) for k, v in d.items()} for u, d in dist.items()}
-
-
-def summarize(scores: dict[int, dict[str, np.ndarray]]) -> dict[str, float]:
-    cat = lambda k: np.concatenate([s[k] for s in scores.values()])
-    g = cat("genuine")
-    return {
-        "EER_skilled": eer(g, cat("skilled")),
-        "EER_random": eer(g, cat("random")),
-        "aEER_skilled": user_eer(scores, "skilled"),
-        "aEER_random": user_eer(scores, "random"),
-    }
-
-
 def fuse(dtw_dist: np.ndarray, rnn_score: np.ndarray, w: float = 0.5,
          dtw_stats: tuple[float, float] = (0.0, 1.0),
          rnn_stats: tuple[float, float] = (0.0, 1.0)) -> np.ndarray:
@@ -212,6 +143,8 @@ def fuse(dtw_dist: np.ndarray, rnn_score: np.ndarray, w: float = 0.5,
 def _parse_users(spec: str | None) -> list[int] | None:
     if not spec or spec == "all":
         return None
+    if spec in SPLITS:
+        return list(SPLITS[spec])
     users: list[int] = []
     for part in spec.split(","):
         a, _, b = part.partition("-")
@@ -240,8 +173,7 @@ def run(features: Sequence[str], enroll: Sequence[int], users: list[int] | None,
                 rows.append(row)
                 print("   " + ", ".join(f"{k}={v:.2f}" if isinstance(v, float) else f"{k}={v}"
                                        for k, v in row.items()), flush=True)
-            np.savez_compressed(out_dir / f"dtw_scores_{fs}_e{n}.npz",
-                                **{f"{u}_{k}": v for u, d in dist.items() for k, v in d.items()})
+            save_scores(out_dir / f"dtw_scores_{fs}_e{n}.npz", dist)
     path = out_dir / "dtw_baseline.csv"
     write_header = not path.exists()
     with open(path, "a", newline="", encoding="utf-8") as f:
@@ -257,7 +189,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="Baseline DTW trên MOBISIG")
     p.add_argument("--features", nargs="+", default=["x1y1", "tf23"])
     p.add_argument("--enroll", nargs="+", type=int, default=[1, 4])
-    p.add_argument("--users", default="all", help='"all" hoặc dạng "1-62,70"')
+    p.add_argument("--users", default="all", help='"all", tên tập (train / val / eval) hoặc dạng "1-62,70"')
     p.add_argument("--band", type=float, default=None)
     p.add_argument("--resample-hz", type=float, default=None)
     p.add_argument("--test-sessions", nargs="+", type=int, default=[2, 3])
