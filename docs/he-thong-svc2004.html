@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ thống xác thực chữ ký online trên SVC2004: giải thích &amp; source code</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #5d6470; --line: #e3e0d8;
+    --accent: #2f5d8a; --accent-soft: #e8eff7; --warn: #8a5a00; --warn-soft: #fbf1dc;
+    --ok: #2e6b3f; --ok-soft: #e4f2e7; --code: #f4f2ec;
+    --a: #2f5d8a; --b: #8a3f2f; --c: #4f6b2e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.65 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+  nav.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 18px 28px 24px;
+            border-right: 1px solid var(--line); font-size: 14px; }
+  nav.toc b { display: block; margin-bottom: 10px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  nav.toc a { display: block; color: var(--ink); text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+  nav.toc a:hover { background: var(--accent-soft); }
+  nav.toc a.sub { padding-left: 22px; color: var(--muted); font-size: 13.5px; }
+  main { padding: 36px 48px 80px; max-width: 980px; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 23px; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 18.5px; margin: 32px 0 8px; }
+  h4 { font-size: 16px; margin: 22px 0 6px; }
+  p, li { max-width: 78ch; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 18px; }
+  a { color: var(--accent); }
+  code { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 0.9em; background: var(--code);
+         padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1f2430; color: #e6e6e6; padding: 14px 16px; border-radius: 8px; overflow-x: auto;
+        font: 13.5px/1.55 Consolas, "SFMono-Regular", Menlo, monospace; margin: 10px 0 6px; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  pre .c { color: #8fb38f; } pre .k { color: #9cc2ff; } pre .s { color: #e6c07b; }
+  .codecap { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; font-size: 14.5px; background: var(--panel); }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1efe9; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.us td { background: var(--accent-soft); font-weight: 600; }
+  .box { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--panel);
+         padding: 12px 16px; border-radius: 6px; margin: 14px 0; }
+  .box.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .box.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+  .box > :first-child { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+  .card h4 { margin-top: 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid; white-space: nowrap; }
+  .t-a { color: var(--a); border-color: var(--a); } .t-b { color: var(--b); border-color: var(--b); }
+  .t-c { color: var(--c); border-color: var(--c); }
+  .t-done { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+  .t-wait { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+  .ref { font-size: 13.5px; color: var(--muted); }
+  figure { margin: 16px 0 22px; }
+  figcaption { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 38px; margin-bottom: 10px; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%;
+                        background: var(--accent); color: #fff; font-size: 13px; display: grid; place-items: center; font-weight: 600; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 10px 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav.toc { display: none; } main { padding: 24px 18px 60px; } .grid2 { grid-template-columns: 1fr; } }
+  @media print { nav.toc { display: none; } .layout { grid-template-columns: 1fr; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <b>Mục lục</b>
+  <a href="#doc">0. Cách đọc tài liệu này</a>
+  <a href="#bai-toan">1. Bài toán &amp; thuật ngữ</a>
+  <a href="#tong-the">2. Bức tranh tổng thể</a>
+  <a href="#du-lieu">3. Dữ liệu SVC2004</a>
+  <a href="#giao-thuc">4. Giao thức đánh giá</a>
+  <a class="sub" href="#cv">4.1 Cross-validation theo người</a>
+  <a href="#he-thong">5. Các hệ thống</a>
+  <a class="sub" href="#dtw">5.1 DTW</a>
+  <a class="sub" href="#hmm">5.2 HMM</a>
+  <a class="sub" href="#global">5.3 Đặc trưng toàn cục + Parzen</a>
+  <a class="sub" href="#fusion">5.4 Ghép điểm</a>
+  <a href="#ket-qua">6. Kết quả hiện tại</a>
+  <a href="#code">7. Giải thích source code</a>
+  <a class="sub" href="#code-map">7.1 Bản đồ file</a>
+  <a class="sub" href="#code-data">7.2 svc_data.py</a>
+  <a class="sub" href="#code-proto">7.3 svc_protocol.py</a>
+  <a class="sub" href="#code-hmm">7.4 hmm_system.py</a>
+  <a class="sub" href="#code-global">7.5 global_features.py</a>
+  <a class="sub" href="#code-fusion">7.6 fusion.py</a>
+  <a class="sub" href="#code-run">7.7 run_svc_experiments.py &amp; Kaggle</a>
+  <a class="sub" href="#code-old">7.8 File của hướng cũ</a>
+  <a href="#chay">8. Cách chạy</a>
+  <a href="#tien-do">9. Tiến độ &amp; việc còn lại</a>
+  <a href="#hoi-dap">10. Hỏi đáp</a>
+  <a href="#tra-cuu">11. Bảng tra: bài báo ↔ code</a>
+</nav>
+
+<main>
+<h1>Hệ thống xác thực chữ ký online trên SVC2004</h1>
+<p class="lead">Tài liệu đọc kèm bài báo SVC2004 và Handbook of Biometrics chương 10: giải thích hệ thống của nhóm đang làm gì, vì sao làm vậy, và từng file code làm gì. Cập nhật 24/12/2026.</p>
+
+<!-- ===================================================================== -->
+<h2 id="doc">0. Cách đọc tài liệu này</h2>
+<p>Đồ án dựa trên hai nguồn, mỗi nguồn đóng một vai:</p>
+<div class="grid2">
+  <div class="card">
+    <h4>Bài báo SVC2004 [1] = <i>đề bài</i></h4>
+    <p>Báo cáo của cuộc thi xác thực chữ ký quốc tế đầu tiên. Cho biết dữ liệu (mục 3), giao thức đánh giá (mục 4.1) và kết quả các đội (mục 4.2 + trang kết quả). <b>Không mô tả phương pháp của đội nào.</b></p>
+    <p class="ref"><code>papers/Yeung2004_SVC2004_...pdf</code> · tóm tắt: <code>docs/phan-tich-bai-bao-svc2004.md</code></p>
+  </div>
+  <div class="card">
+    <h4>Handbook ch.10 [2] = <i>lời giải</i></h4>
+    <p>Do Fierrez &amp; Ortega-Garcia viết, chính là <b>đội 19</b> của SVC2004. Mô tả kiến trúc chung, DTW, HMM, đặc trưng toàn cục, chuẩn hóa và ghép điểm (mục 10.2, 10.4).</p>
+    <p class="ref"><code>papers/Fierrez2008_...pdf</code> (chỉ có trên máy, không đẩy lên git) · tóm tắt: <code>docs/tom-tat-handbook-ch10.md</code></p>
+  </div>
+</div>
+<p><b>Gợi ý thứ tự đọc:</b> mục 1–2 của tài liệu này → bài báo SVC2004 mục 3, 4 → mục 3–4 tài liệu này → Handbook mục 10.2, 10.4 → mục 5 tài liệu này → mục 7 (code) khi mở source.</p>
+
+<!-- ===================================================================== -->
+<h2 id="bai-toan">1. Bài toán &amp; thuật ngữ</h2>
+<p><b>Xác thực chữ ký online</b>: một người khai báo "tôi là A" và ký trên bảng số hóa. Hệ thống so chữ ký vừa ký với các chữ ký A đã đăng ký trước đó rồi trả lời <i>chấp nhận</i> hoặc <i>từ chối</i>. Khác với chữ ký offline (ảnh quét), dữ liệu online là <b>chuỗi theo thời gian</b>: tọa độ bút, thời điểm, trạng thái chạm/nhấc bút, có thể có áp lực và góc bút.</p>
+<table>
+  <tr><th>Thuật ngữ</th><th>Nghĩa</th></tr>
+  <tr><td>Đăng ký (enrollment)</td><td>Người dùng ký vài chữ ký mẫu (SVC2004: 5 chữ ký) để hệ thống tạo "mô hình" của họ.</td></tr>
+  <tr><td>Chữ ký thật (genuine)</td><td>Do chính chủ ký.</td></tr>
+  <tr><td>Giả mạo skilled</td><td>Người khác cố bắt chước chữ ký của chủ, đã xem và tập trước. Khó phát hiện.</td></tr>
+  <tr><td>Giả mạo random</td><td>Chữ ký thật của một người khác bất kỳ, dùng như chữ ký giả (kẻ giả không biết gì về chữ ký đích). Dễ phát hiện hơn.</td></tr>
+  <tr><td>Điểm (score)</td><td>Số đo độ giống giữa chữ ký kiểm tra và mô hình của người được khai báo. Trong code của nhóm: <b>điểm càng lớn càng giống</b>.</td></tr>
+  <tr><td>Ngưỡng</td><td>Điểm ≥ ngưỡng → chấp nhận.</td></tr>
+  <tr><td>FAR</td><td>False Acceptance Rate: tỉ lệ chữ ký giả bị chấp nhận.</td></tr>
+  <tr><td>FRR</td><td>False Rejection Rate: tỉ lệ chữ ký thật bị từ chối.</td></tr>
+  <tr><td><b>EER</b></td><td>Equal Error Rate: tỉ lệ lỗi tại ngưỡng mà FAR = FRR. <b>Càng thấp càng tốt.</b> Đây là thước đo chính của SVC2004.</td></tr>
+  <tr><td>Ngưỡng a posteriori</td><td>Ngưỡng được chọn <i>sau khi</i> đã biết nhãn thật/giả của tập kiểm tra (để đo EER). SVC2004 chọn riêng cho từng người, từng lượt.</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="tong-the">2. Bức tranh tổng thể</h2>
+<figure>
+<svg viewBox="0 0 900 430" width="100%" role="img" aria-label="Sơ đồ hệ thống">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6470"/></marker>
+  </defs>
+  <rect x="8" y="8" width="884" height="414" rx="12" fill="none" stroke="#c9c4b8" stroke-dasharray="6 5"/>
+  <text x="24" y="32" font-size="13" fill="#5d6470">Giao thức SVC2004 (svc_protocol.py): 40 người × 10 lượt; mỗi lượt 5 chữ ký đăng ký, 10 thật + 20 skilled + 20 random để kiểm tra</text>
+
+  <rect x="28" y="160" width="140" height="74" rx="8" fill="#fff" stroke="#2f5d8a"/>
+  <text x="98" y="190" text-anchor="middle" font-size="14" font-weight="600">Dữ liệu SVC2004</text>
+  <text x="98" y="210" text-anchor="middle" font-size="12" fill="#5d6470">Task1 / Task2</text>
+  <text x="98" y="225" text-anchor="middle" font-size="12" fill="#5d6470">svc_data.py</text>
+
+  <g>
+    <rect x="228" y="62" width="200" height="74" rx="8" fill="#fff" stroke="#4f6b2e"/>
+    <text x="328" y="90" text-anchor="middle" font-size="14" font-weight="600">DTW (so khớp cục bộ)</text>
+    <text x="328" y="110" text-anchor="middle" font-size="12" fill="#5d6470">kiểu đội 6 · dtw_baseline.py</text>
+    <text x="328" y="125" text-anchor="middle" font-size="12" fill="#8a5a00">Lợi đang làm</text>
+
+    <rect x="228" y="160" width="200" height="74" rx="8" fill="#fff" stroke="#4f6b2e"/>
+    <text x="328" y="188" text-anchor="middle" font-size="14" font-weight="600">HMM (mô hình vùng)</text>
+    <text x="328" y="208" text-anchor="middle" font-size="12" fill="#5d6470">14/12 hàm thời gian + GMM</text>
+    <text x="328" y="223" text-anchor="middle" font-size="12" fill="#2e6b3f">hmm_system.py · xong</text>
+
+    <rect x="228" y="258" width="200" height="74" rx="8" fill="#fff" stroke="#4f6b2e"/>
+    <text x="328" y="286" text-anchor="middle" font-size="14" font-weight="600">Đặc trưng toàn cục</text>
+    <text x="328" y="306" text-anchor="middle" font-size="12" fill="#5d6470">61 đặc trưng + Parzen</text>
+    <text x="328" y="321" text-anchor="middle" font-size="12" fill="#2e6b3f">global_features.py · xong</text>
+  </g>
+  <path d="M168 197 C198 197 198 99 226 99" fill="none" stroke="#5d6470" marker-end="url(#ar)"/>
+  <path d="M168 197 L226 197" fill="none" stroke="#5d6470" marker-end="url(#ar)"/>
+  <path d="M168 197 C198 197 198 295 226 295" fill="none" stroke="#5d6470" marker-end="url(#ar)"/>
+
+  <rect x="488" y="140" width="150" height="114" rx="8" fill="#e8eff7" stroke="#2f5d8a"/>
+  <text x="563" y="170" text-anchor="middle" font-size="14" font-weight="600">Bảng điểm</text>
+  <text x="563" y="190" text-anchor="middle" font-size="12" fill="#5d6470">mỗi hệ thống 1 file</text>
+  <text x="563" y="206" text-anchor="middle" font-size="12" fill="#5d6470">*_scores.npz</text>
+  <text x="563" y="222" text-anchor="middle" font-size="12" fill="#5d6470">(người, lượt) →</text>
+  <text x="563" y="238" text-anchor="middle" font-size="12" fill="#5d6470">10 + 20 + 20 điểm</text>
+  <path d="M428 99 C458 99 458 180 486 180" fill="none" stroke="#5d6470" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+  <path d="M428 197 L486 197" fill="none" stroke="#5d6470" marker-end="url(#ar)"/>
+  <path d="M428 295 C458 295 458 214 486 214" fill="none" stroke="#5d6470" marker-end="url(#ar)"/>
+
+  <rect x="690" y="62" width="182" height="96" rx="8" fill="#fff" stroke="#2f5d8a"/>
+  <text x="781" y="90" text-anchor="middle" font-size="14" font-weight="600">Ghép điểm</text>
+  <text x="781" y="110" text-anchor="middle" font-size="12" fill="#5d6470">chuẩn hóa [0, 1]</text>
+  <text x="781" y="126" text-anchor="middle" font-size="12" fill="#5d6470">sum / max · fusion.py</text>
+  <text x="781" y="142" text-anchor="middle" font-size="12" fill="#2e6b3f">code xong, chờ DTW</text>
+
+  <rect x="690" y="236" width="182" height="96" rx="8" fill="#fff" stroke="#2f5d8a"/>
+  <text x="781" y="264" text-anchor="middle" font-size="14" font-weight="600">EER</text>
+  <text x="781" y="284" text-anchor="middle" font-size="12" fill="#5d6470">TB / SD / Max theo</text>
+  <text x="781" y="300" text-anchor="middle" font-size="12" fill="#5d6470">(người, lượt), so với</text>
+  <text x="781" y="316" text-anchor="middle" font-size="12" fill="#5d6470">bảng SVC2004</text>
+  <path d="M638 180 C664 180 664 110 688 110" fill="none" stroke="#5d6470" marker-end="url(#ar)"/>
+  <path d="M638 214 C664 214 664 284 688 284" fill="none" stroke="#5d6470" marker-end="url(#ar)"/>
+  <path d="M781 158 L781 234" fill="none" stroke="#5d6470" marker-end="url(#ar)"/>
+
+  <rect x="228" y="356" width="644" height="48" rx="8" fill="#fbf1dc" stroke="#8a5a00"/>
+  <text x="550" y="378" text-anchor="middle" font-size="13" font-weight="600">Cross-validation theo người (4 fold)</text>
+  <text x="550" y="395" text-anchor="middle" font-size="12" fill="#5d6470">mọi tham số (số trạng thái HMM, số đặc trưng, trọng số ghép...) chọn trên 30 người, chấm trên 10 người còn lại</text>
+</svg>
+<figcaption>Hình 1. Ba hệ thống chạy song song trên cùng giao thức, mỗi hệ thống cho một bảng điểm; bảng điểm được ghép rồi tính EER để so với các đội SVC2004.</figcaption>
+</figure>
+<p>Ý tưởng chính: <b>mỗi hệ thống nhìn chữ ký theo một cách khác nhau</b>, nên mạnh yếu khác nhau.</p>
+<ul>
+  <li><b>DTW</b> so trực tiếp hai chuỗi, căn chỉnh co giãn thời gian: rất mạnh với giả mạo skilled (đội thắng SVC2004 dùng DTW).</li>
+  <li><b>HMM</b> học mô hình xác suất của người đó từ 5 chữ ký: mạnh với giả mạo random.</li>
+  <li><b>Đặc trưng toàn cục</b> tóm cả chữ ký thành một vector (thời gian ký, số lần nhấc bút, vận tốc...): nhanh, đơn giản, bổ sung thông tin tổng thể.</li>
+  <li><b>Ghép điểm</b> kết hợp các hệ thống để bù cho nhau, như Handbook mục 10.4.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="du-lieu">3. Dữ liệu SVC2004 <span class="ref">(bài báo mục 3)</span></h2>
+<div class="grid2">
+  <div class="card">
+    <h4>Task 1 (thiết bị kiểu PDA)</h4>
+    <p>Mỗi điểm: <code>x  y  timestamp  button</code></p>
+  </div>
+  <div class="card">
+    <h4>Task 2 (bảng số hóa)</h4>
+    <p>Mỗi điểm: <code>x  y  timestamp  button  azimuth  altitude  pressure</code></p>
+  </div>
+</div>
+<ul>
+  <li>40 người public (60 người còn lại ban tổ chức giữ kín). Mỗi người 40 file: <code>U&lt;người&gt;S&lt;số&gt;.TXT</code>.</li>
+  <li><b>S1–S10</b>: chữ ký thật phiên 1 · <b>S11–S20</b>: chữ ký thật phiên 2 (cách phiên 1 ít nhất 1 tuần) · <b>S21–S40</b>: giả mạo skilled.</li>
+  <li><code>button</code> = 1 khi bút chạm, 0 khi nhấc. Dữ liệu chỉ ghi <b>một điểm</b> mỗi lần nhấc bút (không có quỹ đạo lúc nhấc), khoảng 2.5–3% số điểm.</li>
+  <li>Timestamp không đều (có bước âm) nên code giả định lấy mẫu đều 100 Hz theo chỉ số điểm.</li>
+  <li>Chữ ký là <i>tự nghĩ ra</i> (không phải chữ ký thật của người tham gia), người giả mạo được xem lại cả động học: bộ dữ liệu khó.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="giao-thuc">4. Giao thức đánh giá <span class="ref">(bài báo mục 4.1)</span></h2>
+<p>Đây là "luật chơi" chung. Làm đúng thì số của nhóm mới so được với các đội.</p>
+<ol class="steps">
+  <li>Với mỗi người (40 người), chạy <b>10 lượt</b>.</li>
+  <li>Mỗi lượt: chọn ngẫu nhiên <b>5 chữ ký thật trong S1–S10</b> để đăng ký.</li>
+  <li>Kiểm tra với <b>10 chữ ký thật S11–S20</b>, <b>20 giả skilled S21–S40</b>, <b>20 giả random</b> (1 chữ ký thật của mỗi người trong 20 người khác, chọn ngẫu nhiên).</li>
+  <li>Tính EER riêng cho skilled và random của lượt đó (10 điểm thật so với 20 điểm giả, ngưỡng riêng).</li>
+  <li>Báo cáo <b>trung bình, độ lệch chuẩn, max</b> của 400 giá trị EER (40 người × 10 lượt).</li>
+</ol>
+<div class="box">
+  <p>Các lượt ngẫu nhiên được sinh <b>một lần</b> với seed 2004 và lưu ở <code>results/svc2004_trials.json</code>. Mọi hệ thống đọc chung file này, giống ban tổ chức dùng chung tập ngẫu nhiên cho mọi đội. Cùng seed thì máy nào cũng sinh ra file giống hệt.</p>
+</div>
+<div class="box warn">
+  <p><b>Số để so:</b> bài báo chỉ in kết quả trên 60 người ẩn (không so được). Trang kết quả của cuộc thi có thêm bảng trên <b>đúng 40 người public</b>: đó là số nhóm so sánh (lưu ở <code>papers/SVC2004_results-EER1.html</code>, <code>-EER2.html</code>).</p>
+</div>
+
+<h3 id="cv">4.1 Cross-validation theo người: vì sao cần</h3>
+<p>Mỗi hệ thống có tham số phải chọn (HMM: số trạng thái, số Gauss; đặc trưng toàn cục: số đặc trưng, độ rộng cửa sổ; ghép: trọng số). Nếu thử nhiều bộ trên cả 40 người rồi lấy bộ tốt nhất để báo cáo thì kết quả bị <b>lạc quan</b>: đó là chỉnh tham số trên chính tập kiểm tra.</p>
+<p>Cách làm: chia 40 người thành 4 nhóm 10 người. Lần lượt mỗi nhóm làm "người kiểm tra": chọn tham số tốt nhất trên 30 người còn lại, rồi chấm 10 người kiểm tra bằng tham số đó. Sau 4 lần, mỗi người được chấm đúng một lần bởi tham số được chọn <b>không nhìn thấy họ</b>. Gộp lại tính EER.</p>
+<p class="ref">Lưu ý: trong HMM, mỗi người vẫn có mô hình riêng học từ 5 chữ ký của chính họ. "30 người" chỉ dùng để <i>chọn tham số</i>, không dùng để học mô hình. Với đặc trưng toàn cục, 30 người còn dùng để học thống kê chuẩn hóa và thứ hạng đặc trưng.</p>
+
+<!-- ===================================================================== -->
+<h2 id="he-thong">5. Các hệ thống</h2>
+<p>Mọi hệ thống có cùng một giao diện (gọi là <code>Verifier</code>), nên giao thức và cross-validation dùng chung cho tất cả:</p>
+<table>
+  <tr><th>Hàm / thuộc tính</th><th>Ý nghĩa</th></tr>
+  <tr><td><code>needs_fit</code></td><td><code>True</code> nếu hệ thống học gì đó từ người khác (khi đó CV phải học lại ở mỗi fold).</td></tr>
+  <tr><td><code>fit(sigs, users)</code></td><td>Học tham số chung từ các người <code>users</code> (chỉ dùng chữ ký thật).</td></tr>
+  <tr><td><code>enroll(refs)</code></td><td>Nhận 5 chữ ký đăng ký → trả về "mô hình" của người đó.</td></tr>
+  <tr><td><code>score(model, sig)</code></td><td>Điểm của chữ ký kiểm tra so với mô hình; lớn = giống.</td></tr>
+</table>
+
+<h3 id="dtw">5.1 DTW <span class="tag t-a">Lợi</span> <span class="tag t-wait">đang chuyển sang SVC2004</span></h3>
+<p><b>Ý tưởng:</b> hai lần ký của cùng một người có hình dạng giống nhau nhưng tốc độ từng đoạn khác nhau. Dynamic Time Warping tìm cách "kéo giãn / co" trục thời gian để hai chuỗi khớp nhau nhất, rồi lấy tổng khoảng cách sau khi căn làm độ khác nhau.</p>
+<p><b>Cách đội 6 (thắng SVC2004) dùng</b> [3]: so chữ ký kiểm tra với từng chữ ký tham chiếu bằng DTW; lấy khoảng cách tới mẫu gần nhất, xa nhất và mẫu đại diện, chia cho các giá trị trung bình tương ứng trong tập tham chiếu (để mỗi người có thang riêng) → vector 3 chiều → bộ phân lớp tuyến tính → điểm.</p>
+<p class="ref">Handbook mục 10.2.4 (so khớp cục bộ). Code DTW lõi đã có trong <code>src/dtw_baseline.py</code> (hướng cũ); Lợi viết lại theo giao diện <code>Verifier</code> (hướng dẫn: <code>docs/huong-dan-code-svc2004.md</code> mục 2.2).</p>
+
+<h3 id="hmm">5.2 HMM <span class="tag t-b">Lương</span> <span class="tag t-done">xong</span></h3>
+<p class="ref">Handbook mục 10.4 "Function-Based Approach"; mục 10.2.4 (so khớp vùng).</p>
+<h4>Bước 1: tiền xử lý</h4>
+<p>Trừ tâm khối (trung bình x, y) để chữ ký không phụ thuộc vị trí trên bảng; xoay sao cho góc tiếp tuyến trung bình bằng 0 để không phụ thuộc độ nghiêng.</p>
+<h4>Bước 2: hàm thời gian</h4>
+<p>Tại mỗi điểm tính 7 đại lượng, cộng đạo hàm của chúng → <b>14 hàm</b> (Task 1 không có áp lực → 12 hàm):</p>
+<table>
+  <tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Cách tính</th></tr>
+  <tr><td>x, y</td><td>Tọa độ đã căn chỉnh</td><td>bước 1</td></tr>
+  <tr><td>p</td><td>Áp lực bút (chỉ Task 2)</td><td>cột pressure</td></tr>
+  <tr><td>θ</td><td>Góc tiếp tuyến của quỹ đạo</td><td>arctan2(ẏ, ẋ)</td></tr>
+  <tr><td>v</td><td>Độ lớn vận tốc</td><td>√(ẋ² + ẏ²)</td></tr>
+  <tr><td>ρ</td><td>Log bán kính cong</td><td>log(v / |θ̇|)</td></tr>
+  <tr><td>a</td><td>Độ lớn gia tốc</td><td>√(v̇² + (v·θ̇)²)</td></tr>
+  <tr><td>ḟ</td><td>Đạo hàm của cả 7 hàm trên</td><td>đạo hàm hồi quy cửa sổ ±2 mẫu</td></tr>
+</table>
+<p>Sau đó mỗi hàm được chuẩn hóa về trung bình 0, độ lệch chuẩn 1 (tính riêng trên từng chữ ký).</p>
+<h4>Bước 3: mô hình</h4>
+<p>Mỗi người một <b>HMM trái sang phải</b>: chữ ký được xem như đi qua N "trạng thái" theo thứ tự (đoạn đầu, đoạn giữa, đoạn cuối...), không được nhảy cóc. Mỗi trạng thái mô tả phân bố của vector 14 chiều bằng một <b>hỗn hợp M Gauss</b> (GMM). Mô hình học từ 5 chữ ký đăng ký bằng thuật toán Baum-Welch.</p>
+<h4>Bước 4: điểm</h4>
+<p>Điểm = log-xác suất mô hình sinh ra chữ ký kiểm tra, chia cho số điểm của chữ ký (để chữ ký dài không bị phạt). Chữ ký càng giống chữ ký đăng ký → log-xác suất càng cao.</p>
+<div class="box ok">
+  <p><b>Hai quyết định nhóm rút ra từ thử nghiệm</b> (sách không nói rõ):</p>
+  <ul>
+    <li>Chuẩn hóa riêng từng chữ ký tốt hơn chuẩn hóa theo tập đăng ký: EER skilled Task 2 khoảng 10% so với 17% (thử trên 3 lượt đầu).</li>
+    <li>Cần <b>nhiều Gauss</b> (M = 16–64): M = 2 cho EER skilled khoảng 27%. CV chọn N = 1–4 trạng thái, M = 32–64.</li>
+  </ul>
+</div>
+
+<h3 id="global">5.3 Đặc trưng toàn cục + Parzen <span class="tag t-b">Lương</span> <span class="tag t-done">xong</span></h3>
+<p class="ref">Handbook mục 10.4 "Feature-Based Approach", Bảng 10.1, công thức 10.1.</p>
+<ol class="steps">
+  <li><b>Trích 61 đặc trưng</b> cho mỗi chữ ký, theo Bảng 10.1 (bỏ các đặc trưng cần thông số thiết bị hoặc ngưỡng không nêu): tổng thời gian ký, số lần nhấc bút, số lần đổi dấu vận tốc, jerk trung bình, độ lệch chuẩn vận tốc / gia tốc, tỉ lệ kích thước, histogram 8 hướng chuyển động, thời điểm vận tốc cực đại...</li>
+  <li><b>Chuẩn hóa z</b> mỗi đặc trưng bằng trung bình và độ lệch chuẩn tính trên chữ ký thật của 30 người tập học.</li>
+  <li><b>Xếp hạng</b> đặc trưng theo khả năng phân biệt người (công thức 10.1): đặc trưng nào làm trung bình của các người khác nhau nhiều so với phân bố chung thì xếp cao. Giữ K đặc trưng đầu (CV chọn K).</li>
+  <li><b>Mô hình Parzen:</b> mỗi người được mô tả bằng 5 vector đăng ký; mật độ tại một vector mới là trung bình 5 "chuông Gauss" đặt tại 5 vector đó. Điểm = log mật độ tại vector của chữ ký kiểm tra.</li>
+</ol>
+
+<h3 id="fusion">5.4 Ghép điểm <span class="tag t-c">Cả hai</span> <span class="tag t-wait">code xong, chờ DTW</span></h3>
+<p class="ref">Handbook mục 10.2.5 (chuẩn hóa điểm) và 10.4 (ghép).</p>
+<p>Điểm của các hệ thống có thang khác nhau (HMM là log-xác suất âm, Parzen là log mật độ, DTW là khoảng cách). Nên:</p>
+<ol class="steps">
+  <li><b>Chuẩn hóa</b> điểm mỗi hệ thống về [0, 1], chọn 1 trong 3 cách: <code>minmax</code> (theo phân vị 1%–99%), <code>zscore</code> (qua sigmoid), <code>tanh</code> (dùng trung vị và MAD, bền với điểm ngoại lai). Tham số chuẩn hóa học trên người tập học.</li>
+  <li><b>Ghép:</b> <code>sum</code> = tổng có trọng số (w₁·s₁ + w₂·s₂, Σw = 1) hoặc <code>max</code> = lấy điểm lớn nhất.</li>
+  <li><b>Chọn</b> cách chuẩn hóa, luật ghép và trọng số bằng cross-validation theo người.</li>
+</ol>
+
+<!-- ===================================================================== -->
+<h2 id="ket-qua">6. Kết quả hiện tại</h2>
+<p>EER (%) trung bình ± độ lệch chuẩn trên 40 người × 10 lượt. Số của nhóm có tham số chọn bằng CV theo người. Số SVC2004 lấy từ trang kết quả trên cùng 40 người public.</p>
+<table>
+  <tr><th>Task</th><th>Hệ thống</th><th class="num">Skilled</th><th class="num">Random</th></tr>
+  <tr><td>1</td><td>SVC2004 đội 6 (DTW), hạng 1</td><td class="num">5.50 ± 7.73</td><td class="num">3.65 ± 4.80</td></tr>
+  <tr><td>1</td><td>SVC2004 đội 19 (HMM, tác giả Handbook)</td><td class="num">11.99 ± 17.66</td><td class="num">2.88 ± 3.68</td></tr>
+  <tr class="us"><td>1</td><td>Nhóm: HMM</td><td class="num">14.16 ± 19.32</td><td class="num">0.86 ± 3.14</td></tr>
+  <tr class="us"><td>1</td><td>Nhóm: đặc trưng toàn cục</td><td class="num">19.06 ± 16.83</td><td class="num">1.19 ± 3.76</td></tr>
+  <tr class="us"><td>1</td><td>Nhóm: ghép HMM + toàn cục</td><td class="num">14.25 ± 18.88</td><td class="num">0.32 ± 1.61</td></tr>
+  <tr><td>2</td><td>SVC2004 đội 19 (HMM), hạng 1</td><td class="num">6.90 ± 9.45</td><td class="num">3.02 ± 3.65</td></tr>
+  <tr><td>2</td><td>SVC2004 đội 6 (DTW)</td><td class="num">6.96 ± 11.76</td><td class="num">3.47 ± 4.23</td></tr>
+  <tr class="us"><td>2</td><td>Nhóm: HMM</td><td class="num">9.51 ± 9.99</td><td class="num">0.67 ± 2.37</td></tr>
+  <tr class="us"><td>2</td><td>Nhóm: đặc trưng toàn cục</td><td class="num">22.11 ± 19.74</td><td class="num">2.67 ± 5.19</td></tr>
+  <tr class="us"><td>2</td><td>Nhóm: ghép HMM + toàn cục</td><td class="num">9.18 ± 10.27</td><td class="num">1.16 ± 3.26</td></tr>
+</table>
+<div class="box">
+  <ul>
+    <li><b>Random:</b> HMM của nhóm tốt hơn mọi đội ở cả hai task.</li>
+    <li><b>Skilled:</b> HMM kém đội tốt nhất khoảng 2.6 điểm % (Task 2) và khoảng 8.7 điểm % (Task 1); Task 1 gần bằng HMM của đội 19.</li>
+    <li>Đặc trưng toàn cục yếu hơn HMM nhiều, nên ghép với nó gần như không giúp skilled. Kỳ vọng chính: <b>ghép DTW + HMM</b>.</li>
+    <li>SD lớn (có lượt EER tới 90%+): vài người rất khó kéo trung bình lên; các đội SVC2004 cũng vậy.</li>
+  </ul>
+</div>
+<p class="ref">File kết quả: <code>results/20261219_1726_svc2004/svc2004/</code> (summary.csv, comparison_*.md, *_scores.npz, *_cv.json). Thư mục <code>results/</code> không đẩy lên git.</p>
+
+<!-- ===================================================================== -->
+<h2 id="code">7. Giải thích source code</h2>
+
+<h3 id="code-map">7.1 Bản đồ file</h3>
+<table>
+  <tr><th>File</th><th>Task</th><th>Người</th><th>Vai trò</th></tr>
+  <tr><td><code>src/svc_data.py</code></td><td>T1</td><td><span class="tag t-b">Lương</span> → <span class="tag t-a">Lợi</span></td><td>Đọc file <code>UxSy.TXT</code> thành đối tượng <code>SvcSignature</code>. Bản tối thiểu, Lợi hoàn thiện.</td></tr>
+  <tr><td><code>src/time_functions.py</code></td><td>T3</td><td><span class="tag t-a">Lợi</span></td><td>Hàm thời gian; HMM dùng hàm <code>deriv()</code> (đạo hàm hồi quy) từ đây.</td></tr>
+  <tr><td><code>src/dtw_baseline.py</code></td><td>T4</td><td><span class="tag t-a">Lợi</span></td><td>DTW lõi (<code>dtw_distance</code>, <code>dtw_batch</code>...), đang chuyển sang SVC2004.</td></tr>
+  <tr><td><code>src/evaluation.py</code></td><td>T2</td><td>chung</td><td>Tính FAR, FRR, EER, DET (dùng chung từ hướng cũ).</td></tr>
+  <tr><td><code>src/svc_protocol.py</code></td><td>T2</td><td><span class="tag t-b">Lương</span></td><td>Lượt thử SVC2004, chạy hệ thống, tính EER theo (người, lượt), cross-validation.</td></tr>
+  <tr><td><code>src/hmm_system.py</code></td><td>T5</td><td><span class="tag t-b">Lương</span></td><td>Hàm thời gian theo Handbook + <code>HMMVerifier</code>.</td></tr>
+  <tr><td><code>src/global_features.py</code></td><td>T6</td><td><span class="tag t-b">Lương</span></td><td>61 đặc trưng toàn cục, xếp hạng, <code>GlobalParzenVerifier</code>.</td></tr>
+  <tr><td><code>src/fusion.py</code></td><td>T7</td><td><span class="tag t-c">Cả hai</span></td><td>Chuẩn hóa, ghép điểm, chọn bằng CV.</td></tr>
+  <tr><td><code>src/run_svc_experiments.py</code></td><td>T8</td><td><span class="tag t-b">Lương</span></td><td>Chạy CV cho HMM, đặc trưng toàn cục; ghi điểm và bảng so sánh.</td></tr>
+  <tr><td><code>kaggle/svc2004_kaggle.ipynb</code></td><td>T8</td><td><span class="tag t-b">Lương</span></td><td>Chạy <code>run_svc_experiments</code> trên Kaggle, vẽ đồ thị, đóng gói kết quả.</td></tr>
+  <tr><td><code>tests/test_svc_protocol.py</code>, <code>tests/test_fusion.py</code></td><td></td><td><span class="tag t-b">Lương</span></td><td>Kiểm tra trên dữ liệu giả (thư mục <code>tests/</code> đang bị <code>.gitignore</code> bỏ qua).</td></tr>
+</table>
+<p>Luồng gọi: <code>run_svc_experiments</code> → <code>svc_data.load_svc</code> (đọc dữ liệu) → <code>svc_protocol.cross_validate</code> → với mỗi bộ tham số tạo <code>HMMVerifier</code> / <code>GlobalParzenVerifier</code> → <code>run_trials</code> gọi <code>enroll</code> / <code>score</code> → <code>summarize</code> tính EER → <code>save_table</code> ghi điểm → <code>fusion</code> đọc lại các file điểm để ghép.</p>
+
+<h3 id="code-data">7.2 <code>svc_data.py</code>: đọc dữ liệu</h3>
+<pre><code><span class="k">@dataclass</span>
+<span class="k">class</span> SvcSignature:
+    user: int            <span class="c"># người sở hữu (1–40)</span>
+    index: int           <span class="c"># số thứ tự file (1–40)</span>
+    data: np.ndarray     <span class="c"># (N, 4) Task 1 hoặc (N, 7) Task 2, cột theo COLUMNS</span>
+
+    <span class="k">@property</span>
+    <span class="k">def</span> genuine(self): <span class="k">return</span> self.index &lt;= 20      <span class="c"># S1–S20 là chữ ký thật</span>
+    <span class="k">def</span> channel(self, name): <span class="k">return</span> self.data[:, COL[name]]   <span class="c"># vd sig.channel("pressure")</span>
+
+<span class="k">def</span> load_svc(task, root=None) -&gt; dict[(user, index), SvcSignature]:
+    <span class="c"># đọc 1600 file của một task; báo lỗi nếu thiếu file</span></code></pre>
+<p class="codecap">Mọi module khác chỉ làm việc với <code>SvcSignature</code> và dict <code>sigs[(user, index)]</code>, không đụng tới định dạng file. <code>task_dir()</code> tự tìm thư mục có <code>U1S1.TXT</code> (chấp nhận <code>dataset/Task1/</code> hoặc <code>dataset/Task1/Task1/</code>).</p>
+
+<h3 id="code-proto">7.3 <code>svc_protocol.py</code>: giao thức, chấm điểm, CV</h3>
+<h4>Sinh lượt thử</h4>
+<pre><code><span class="k">def</span> make_trials(users=range(1, 41), n_trials=10, n_enroll=5, n_random=20, seed=2004):
+    rng = np.random.default_rng(seed)
+    <span class="k">for</span> u <span class="k">in</span> users:
+        <span class="k">for</span> t <span class="k">in</span> range(n_trials):
+            enroll = rng.choice(range(1, 11), 5, replace=False)     <span class="c"># 5 chữ ký từ S1–S10</span>
+            rand_users = rng.choice(others, 20, replace=False)      <span class="c"># 20 người khác</span>
+            rand = [(v, rng.integers(1, 21)) <span class="k">for</span> v <span class="k">in</span> rand_users]  <span class="c"># 1 chữ ký thật mỗi người</span>
+            Trial(u, t, enroll, genuine=range(11, 21), skilled=range(21, 41), random=rand)</code></pre>
+<p class="codecap">Đúng các bước ở mục 4. <code>get_trials()</code> đọc file JSON nếu đã có, chưa có thì sinh và lưu.</p>
+<h4>Chạy một hệ thống qua mọi lượt</h4>
+<pre><code><span class="k">def</span> run_trials(system, sigs, trials, users=None) -&gt; ScoreTable:
+    <span class="k">for</span> tr <span class="k">in</span> trials:
+        model = system.enroll([sigs[(tr.user, s)] <span class="k">for</span> s <span class="k">in</span> tr.enroll])
+        out[(tr.user, tr.trial)] = {
+            kind: [system.score(model, sigs[k]) <span class="k">for</span> k <span class="k">in</span> tr.test_keys(kind)]
+            <span class="k">for</span> kind <span class="k">in</span> (<span class="s">"genuine"</span>, <span class="s">"skilled"</span>, <span class="s">"random"</span>)}</code></pre>
+<p class="codecap"><code>ScoreTable</code> = dict <code>{(người, lượt): {"genuine": 10 điểm, "skilled": 20 điểm, "random": 20 điểm}}</code>. Đây là định dạng chung của mọi file <code>*_scores.npz</code> (ghi / đọc bằng <code>save_table</code> / <code>load_table</code>).</p>
+<h4>Tính EER kiểu SVC2004</h4>
+<pre><code><span class="k">def</span> trial_eers(table, impostor):          <span class="c"># EER của từng (người, lượt), ngưỡng riêng</span>
+    <span class="k">return</span> [eer(s[<span class="s">"genuine"</span>], s[impostor], higher_is_genuine=<span class="k">True</span>) <span class="k">for</span> s <span class="k">in</span> table.values()]
+
+<span class="k">def</span> summarize(table):                    <span class="c"># TB / SD / max / min + EER ngưỡng chung</span>
+    <span class="k">for</span> imp <span class="k">in</span> (<span class="s">"skilled"</span>, <span class="s">"random"</span>):
+        e = trial_eers(table, imp)
+        out[imp + <span class="s">"_avg"</span>], out[imp + <span class="s">"_sd"</span>], out[imp + <span class="s">"_max"</span>] = e.mean(), e.std(), e.max()
+        out[imp + <span class="s">"_global"</span>] = eer(<span class="c">mọi điểm thật gộp lại</span>, <span class="c">mọi điểm giả gộp lại</span>)</code></pre>
+<p class="codecap"><code>eer()</code> nằm trong <code>evaluation.py</code>: quét mọi ngưỡng, lấy ngưỡng có |FAR − FRR| nhỏ nhất, EER = (FAR + FRR) / 2. Cột <code>_global</code> dùng một ngưỡng chung cho mọi người (khó hơn, để thảo luận tính thực tế).</p>
+<h4>Cross-validation theo người</h4>
+<pre><code><span class="k">def</span> cross_validate(build, grid, sigs, trials, k=4, criterion=<span class="s">"skilled"</span>, n_jobs=1):
+    folds = user_folds(users, k)                       <span class="c"># 4 × (30 người train, 10 người test)</span>
+    <span class="c"># hệ thống không cần fit (HMM): chấm mỗi bộ tham số 1 lần trên cả 40 người (song song nếu n_jobs &gt; 1)</span>
+    <span class="k">for</span> train, test <span class="k">in</span> folds:
+        best = argmin over p in grid of EER_skilled(train users, params p)
+        <span class="c"># hệ thống cần fit (toàn cục): build(**p).fit(sigs, train) rồi mới chấm</span>
+        table.update(<span class="c">điểm của 10 người test, chấm bằng best</span>)
+    <span class="k">return</span> CVResult(table, chosen, grid_rows)</code></pre>
+<p class="codecap"><code>build</code> là class hệ thống (vd <code>HMMVerifier</code>), <code>grid</code> là danh sách bộ tham số tạo bằng <code>param_grid(states=[1, 2, 4], mix=[16, 32, 64])</code>. Kết quả: <code>res.table</code> (điểm mọi người), <code>res.chosen</code> (tham số chọn ở từng fold), <code>res.grid</code> (kết quả từng bộ trên 40 người, chỉ để tham khảo vì lạc quan).</p>
+
+<h3 id="code-hmm">7.4 <code>hmm_system.py</code>: hệ thống HMM</h3>
+<pre><code><span class="k">def</span> handbook_functions(sig, use_pressure=<span class="k">True</span>):
+    x, y = align(sig.channel(<span class="s">"x"</span>), sig.channel(<span class="s">"y"</span>))   <span class="c"># trừ tâm + xoay (bước 1)</span>
+    dx, dy = deriv(x), deriv(y)
+    v = np.hypot(dx, dy)                               <span class="c"># vận tốc</span>
+    theta = np.unwrap(np.arctan2(dy, dx))              <span class="c"># góc tiếp tuyến</span>
+    rho = np.log(clip(v / |deriv(theta)|))             <span class="c"># log bán kính cong</span>
+    a = np.hypot(deriv(v), v * deriv(theta))           <span class="c"># gia tốc</span>
+    base = [x, y, (p), theta, v, rho, a]               <span class="c"># 7 hàm (6 nếu không có p)</span>
+    <span class="k">return</span> base + [deriv(f) <span class="k">for</span> f <span class="k">in</span> base]          <span class="c"># + đạo hàm → (N, 14) hoặc (N, 12)</span></code></pre>
+<pre><code><span class="k">class</span> HMMVerifier:
+    needs_fit = <span class="k">False</span>                                  <span class="c"># mỗi người 1 mô hình, không học từ người khác</span>
+    <span class="k">def</span> __init__(self, states=2, mix=32, n_iter=15, feat_norm=<span class="s">"signature"</span>, ...)
+
+    <span class="k">def</span> enroll(self, refs):
+        seqs = [zscore(handbook_functions(s)) <span class="k">for</span> s <span class="k">in</span> refs]   <span class="c"># 5 chuỗi (N_i, 14)</span>
+        start, trans, means, covars, weights = self._init_params(seqs)
+        model = GMMHMM(n_components=states, n_mix=mix, covariance_type=<span class="s">"diag"</span>, init_params=<span class="s">""</span>)
+        model.fit(np.concatenate(seqs), lengths)        <span class="c"># Baum-Welch</span>
+        <span class="c"># nếu học hỏng (NaN do ít dữ liệu) thì giữ mô hình khởi tạo</span>
+
+    <span class="k">def</span> score(self, model, sig):
+        O = zscore(handbook_functions(sig))
+        <span class="k">return</span> model.score(O) / len(O)                 <span class="c"># log p(O | λ) / Ns</span></code></pre>
+<p class="codecap"><b><code>_init_params</code></b>: chia đều mỗi chữ ký đăng ký thành N đoạn, đoạn i gán cho trạng thái i; trong mỗi trạng thái chạy k-means lấy M cụm làm M Gauss ban đầu. Ma trận chuyển trạng thái chỉ cho "ở lại" hoặc "sang trạng thái kế tiếp" (trái sang phải, không nhảy cóc); trạng thái cuối giữ nguyên. Khởi tạo kiểu này giúp Baum-Welch hội tụ ổn định hơn k-means trên toàn bộ điểm. Đặc trưng của mỗi chữ ký được cache trong <code>self._cache</code> để không tính lại.</p>
+
+<h3 id="code-global">7.5 <code>global_features.py</code>: đặc trưng toàn cục + Parzen</h3>
+<pre><code><span class="k">def</span> extract(sig) -&gt; dict[str, float]:                 <span class="c"># 61 đặc trưng, khóa = tên ngắn</span>
+    vx, vy = deriv(x) / dt, deriv(y) / dt;  ax, ay = ...;  jx, jy = ...   <span class="c"># vận tốc, gia tốc, jerk</span>
+    <span class="k">return</span> {<span class="s">"Ts"</span>: tổng thời gian,                 <span class="c"># hạng 1 trong Bảng 10.1</span>
+            <span class="s">"n_penup"</span>: số lần nhấc bút,           <span class="c"># hạng 2</span>
+            <span class="s">"sign_dxdy"</span>: số lần đổi dấu vx + vy,  <span class="c"># hạng 3</span>
+            <span class="s">"jerk_avg"</span>: ..., <span class="s">"std_ay"</span>: ..., ...    <span class="c"># chú thích trong code ghi hạng gốc</span>
+            <span class="s">"dir_s1"</span> ... <span class="s">"dir_s8"</span>: histogram 8 hướng, ...}
+
+<span class="k">def</span> ranking_scores(Z, owners):                       <span class="c"># công thức 10.1</span>
+    d = |TB của từng người − TB chung| / SD chung      <span class="c"># (số người, số đặc trưng)</span>
+    <span class="k">return</span> Σ_i Σ_j |d_i − d_j|                         <span class="c"># lớn = phân biệt người tốt</span></code></pre>
+<pre><code><span class="k">class</span> GlobalParzenVerifier:
+    needs_fit = <span class="k">True</span>                                   <span class="c"># học chuẩn hóa + xếp hạng từ người train</span>
+    <span class="k">def</span> fit(self, sigs, users):
+        X = [raw(s) <span class="k">for</span> s <span class="k">in</span> chữ ký thật của users]
+        self.mu, self.sd = X.mean(0), X.std(0)
+        self.order = argsort(−ranking_scores(z(X), owners))
+    <span class="k">def</span> vector(self, sig):  <span class="k">return</span> z(raw(sig))[self.order[:n_feat]]   <span class="c"># K đặc trưng đầu</span>
+    <span class="k">def</span> enroll(self, refs):
+        V = [vector(s) <span class="k">for</span> s <span class="k">in</span> refs]                <span class="c"># 5 vector</span>
+        bw = h · (SD của chính người đó)  <span class="k">hoặc</span>  h · √K    <span class="c"># bandwidth = "user" / "global"</span>
+    <span class="k">def</span> score(self, model, sig):
+        <span class="k">return</span> log mean_j N(vector(sig); V_j, bw²)         <span class="c"># log mật độ Parzen</span></code></pre>
+<p class="codecap">Tham số chọn bằng CV: <code>n_feat</code> ∈ {10, 20, 30, 40, 50, 61}, <code>bandwidth</code> ∈ {global, user}, <code>h</code> ∈ {0.5, 1}. Hiện mỗi bộ tham số tạo hệ thống mới nên tính lại đặc trưng (chậm khoảng 40 phút); có thể cache dùng chung để còn 1–2 phút.</p>
+
+<h3 id="code-fusion">7.6 <code>fusion.py</code>: ghép điểm</h3>
+<pre><code><span class="k">class</span> Normalizer:                                      <span class="c"># học trên điểm của người train</span>
+    <span class="k">def</span> fit(scores, method):  minmax → (phân vị 1%, 99%) | zscore → (TB, SD) | tanh → (trung vị, MAD)
+    <span class="k">def</span> __call__(s): <span class="c"># → [0, 1]: cắt [0,1] | sigmoid | 0.5·(tanh(z/2) + 1)</span>
+
+<span class="k">def</span> fuse(normed, rule, weights):
+    S = điểm đã chuẩn hóa của các hệ thống, xếp chồng
+    <span class="k">return</span> Σ w_i · S_i  <span class="k">if</span> rule == <span class="s">"sum"</span>  <span class="k">else</span>  max_i S_i
+
+<span class="k">def</span> cv_fusion(tables, grid, k=4):                     <span class="c"># grid = 3 chuẩn hóa × (trọng số bước 0.1 | max)</span>
+    <span class="k">for</span> train, test <span class="k">in</span> user_folds(users, k):         <span class="c"># cùng fold với svc_protocol</span>
+        best = argmin over p of EER_skilled(apply(tables, p, fit=train, users=train))
+        out.update(apply(tables, best, fit=train, users=test))</code></pre>
+<p class="codecap"><code>check_aligned()</code> kiểm tra các bảng điểm có cùng (người, lượt) và cùng số điểm, tức là dùng chung file lượt thử; nếu không sẽ báo lỗi thay vì ghép sai. Chạy từ dòng lệnh: xem mục 8.</p>
+
+<h3 id="code-run">7.7 <code>run_svc_experiments.py</code> &amp; notebook Kaggle</h3>
+<pre><code>GRIDS = {<span class="s">"hmm"</span>:    param_grid(states=[1, 2, 4], mix=[16, 32, 64]),                  <span class="c"># 9 bộ</span>
+         <span class="s">"global"</span>: param_grid(n_feat=[10, 20, 30, 40, 50, 61], bandwidth=[<span class="s">"global"</span>, <span class="s">"user"</span>], h=[0.5, 1.0])}  <span class="c"># 24 bộ</span>
+SVC2004_DEV = {1: {<span class="s">"106 (đội 6, DTW)"</span>: (5.50, 7.73, 3.65, 4.80), ...}, 2: {...}}   <span class="c"># số để so</span>
+
+<span class="k">def</span> run(system, task, quick=<span class="k">False</span>, out_dir=..., data_root=<span class="k">None</span>, n_jobs=1):
+    sigs = load_svc(task, data_root);  trials = get_trials(...)
+    res = cross_validate(BUILDERS[system], GRIDS[system], sigs, trials, n_jobs=n_jobs)
+    save_table(<span class="s">"&lt;system&gt;_task&lt;t&gt;_scores.npz"</span>);  ghi <span class="s">"_cv.json"</span>;  thêm dòng summary.csv</code></pre>
+<p class="codecap">In ra bảng so sánh với SVC2004 và ghi <code>comparison_*.md</code>. <code>--quick</code> chạy 3 lượt / người với lưới nhỏ để thử nhanh. Notebook <code>kaggle/svc2004_kaggle.ipynb</code> chỉ gọi lệnh này trên Kaggle, rồi vẽ đồ thị so sánh và đóng gói kết quả kèm link tải.</p>
+
+<h3 id="code-old">7.8 File của hướng cũ (MOBISIG + Siamese RNN)</h3>
+<p><code>src/data.py</code> (đọc MOBISIG), <code>src/model.py</code>, <code>src/pairs.py</code>, <code>src/train.py</code> (Siamese RNN), <code>kaggle/train_kaggle.ipynb</code>: giữ lại cho task mở rộng T9 (học trên MOBISIG rồi chấm trên SVC2004), không dùng trong hệ thống chính.</p>
+
+<!-- ===================================================================== -->
+<h2 id="chay">8. Cách chạy</h2>
+<pre><code><span class="c"># cài thư viện (có scikit-learn, hmmlearn)</span>
+pip install -r requirements.txt
+
+<span class="c"># thử nhanh vài phút</span>
+python -m src.run_svc_experiments --quick
+
+<span class="c"># chạy đầy đủ HMM + toàn cục (trên laptop 4 nhân khoảng 75 phút; trên Windows nên đặt OMP_NUM_THREADS=1)</span>
+python -m src.run_svc_experiments --systems hmm global --tasks 1 2 --jobs 4 --out results/&lt;tên&gt;/svc2004
+
+<span class="c"># một hệ thống, một bộ tham số (không CV), để thử</span>
+python -m src.hmm_system --task 2 --states 2 --mix 32
+python -m src.global_features --task 2 --n-feat 40
+
+<span class="c"># ghép điểm (vài giây); khi có DTW thêm --extra-dir và --systems dtw hmm</span>
+python -m src.fusion --run-dir results/20261219_1726_svc2004/svc2004 --systems hmm global --tasks 1 2
+
+<span class="c"># test</span>
+python -m pytest tests/test_svc_protocol.py tests/test_fusion.py</code></pre>
+
+<!-- ===================================================================== -->
+<h2 id="tien-do">9. Tiến độ &amp; việc còn lại</h2>
+<table>
+  <tr><th>Task</th><th>Nội dung</th><th>Người</th><th>Tình trạng</th></tr>
+  <tr><td>T0</td><td>Chuẩn bị, đọc bài báo</td><td><span class="tag t-c">Cả hai</span></td><td><span class="tag t-done">xong</span></td></tr>
+  <tr><td>T1</td><td>Đọc &amp; tiền xử lý dữ liệu</td><td><span class="tag t-a">Lợi</span></td><td>có bản tối thiểu, Lợi hoàn thiện</td></tr>
+  <tr><td>T2</td><td>Giao thức &amp; đánh giá</td><td><span class="tag t-b">Lương</span></td><td><span class="tag t-done">xong</span></td></tr>
+  <tr><td>T3</td><td>Hàm thời gian</td><td><span class="tag t-a">Lợi</span></td><td>chưa</td></tr>
+  <tr><td>T4</td><td>DTW kiểu đội 6</td><td><span class="tag t-a">Lợi</span></td><td><span class="tag t-wait">đang làm</span></td></tr>
+  <tr><td>T5</td><td>HMM</td><td><span class="tag t-b">Lương</span></td><td><span class="tag t-done">xong</span></td></tr>
+  <tr><td>T6</td><td>Đặc trưng toàn cục</td><td><span class="tag t-b">Lương</span></td><td><span class="tag t-done">xong</span></td></tr>
+  <tr><td>T7</td><td>Ghép điểm</td><td><span class="tag t-c">Cả hai</span></td><td><span class="tag t-wait">code xong, chờ DTW</span></td></tr>
+  <tr><td>T8</td><td>Thí nghiệm &amp; so sánh</td><td><span class="tag t-c">Cả hai</span></td><td>xong HMM, toàn cục; còn DTW, ghép DTW</td></tr>
+  <tr><td>T9</td><td>Mở rộng: Siamese RNN trên SVC2004</td><td><span class="tag t-b">Lương</span></td><td>không bắt buộc</td></tr>
+  <tr><td>T10</td><td>Đóng gói + demo web</td><td><span class="tag t-c">Cả hai</span></td><td>chưa (Lợi backend, Lương frontend)</td></tr>
+  <tr><td>T11</td><td>Báo cáo</td><td><span class="tag t-c">Cả hai</span></td><td>chưa</td></tr>
+  <tr><td>T12</td><td>Slide</td><td><span class="tag t-c">Cả hai</span></td><td>chưa</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="hoi-dap">10. Hỏi đáp</h2>
+<details><summary>Vì sao không dùng deep learning (Siamese RNN) nữa?</summary>
+<p>Trên MOBISIG, Siamese RNN chỉ có 50 người để học và bị học thuộc sau vài epoch (EER skilled 25–38%). SVC2004 còn ít hơn (40 người). Các phương pháp cổ điển (DTW, HMM) cần ít dữ liệu hơn nhiều và chính là phương pháp các đội SVC2004 dùng, nên so sánh được trực tiếp. Deep learning để ở phần hướng phát triển (T9, hoặc khi có bộ dữ liệu lớn như DeepSignDB).</p></details>
+<details><summary>So với các đội SVC2004 có công bằng không?</summary>
+<p>Cùng 40 người, cùng giao thức, cùng cách tính EER, và tham số chọn bằng CV nên không "chỉnh trên tập test". Khác biệt cần ghi trong báo cáo: các đội nộp chương trình mù (chưa thấy kết quả), còn nhóm chạy sau và đã thấy dữ liệu, nên chỉ là "tương đương giao thức".</p></details>
+<details><summary>Vì sao EER "ngưỡng chung" cao hơn nhiều?</summary>
+<p>EER theo SVC2004 chọn ngưỡng riêng cho từng người, từng lượt sau khi biết kết quả (lạc quan). Ngưỡng chung dùng một ngưỡng cho mọi người: thực tế hơn nhưng khó hơn vì thang điểm mỗi người khác nhau (Handbook Hình 10.4). Một số mô hình HMM nhiều Gauss còn cho vài điểm cực âm làm EER ngưỡng chung tăng vọt. Với bảng ghép, mỗi fold chuẩn hóa riêng nên cột này càng ít ý nghĩa.</p></details>
+<details><summary>Vì sao Task 1 skilled của nhóm kém xa đội 6?</summary>
+<p>Task 1 không có áp lực, HMM chỉ còn 12 hàm. Đội 19 (cũng HMM) cũng chỉ đạt 11.99% ở Task 1, trong khi DTW của đội 6 đạt 5.50%. Nghĩa là DTW hợp với Task 1 hơn HMM; ghép DTW + HMM là hướng chính để cải thiện.</p></details>
+<details><summary>SD lớn, có lượt EER 90–100% nghĩa là gì?</summary>
+<p>Với vài người, chữ ký giả skilled lại giống mô hình hơn chữ ký thật của chính họ ở phiên 2 (chữ ký tự nghĩ ra, chưa ổn định, phiên 2 cách phiên 1 ít nhất 1 tuần). Bảng kết quả của các đội SVC2004 cũng có max tới 95%.</p></details>
+
+<!-- ===================================================================== -->
+<h2 id="tra-cuu">11. Bảng tra: bài báo ↔ code</h2>
+<table>
+  <tr><th>Nguồn</th><th>Mục</th><th>Nội dung</th><th>Code</th></tr>
+  <tr><td>SVC2004 [1]</td><td>3.1–3.3</td><td>Thiết kế dữ liệu, định dạng file</td><td><code>svc_data.py</code></td></tr>
+  <tr><td>SVC2004 [1]</td><td>4.1</td><td>Giao thức kiểm tra</td><td><code>svc_protocol.make_trials</code>, <code>run_trials</code>, <code>summarize</code></td></tr>
+  <tr><td>SVC2004 [1]</td><td>4.2 + trang kết quả</td><td>EER của các đội</td><td><code>run_svc_experiments.SVC2004_DEV</code></td></tr>
+  <tr><td>Handbook [2]</td><td>10.2.1</td><td>Thu nhận, tiền xử lý</td><td><code>hmm_system.align</code></td></tr>
+  <tr><td>Handbook [2]</td><td>10.2.2</td><td>Feature-based vs function-based</td><td><code>global_features.py</code> / <code>hmm_system.py</code></td></tr>
+  <tr><td>Handbook [2]</td><td>10.2.3</td><td>Đăng ký (reference vs model)</td><td><code>enroll()</code> của mỗi hệ thống</td></tr>
+  <tr><td>Handbook [2]</td><td>10.2.4</td><td>DTW (local), HMM (regional), khoảng cách / Parzen</td><td><code>dtw_baseline.py</code>, <code>HMMVerifier</code>, <code>GlobalParzenVerifier</code></td></tr>
+  <tr><td>Handbook [2]</td><td>10.2.5</td><td>Chuẩn hóa điểm</td><td><code>fusion.Normalizer</code></td></tr>
+  <tr><td>Handbook [2]</td><td>10.4, Bảng 10.1, công thức 10.1</td><td>Đặc trưng toàn cục, xếp hạng, Parzen</td><td><code>global_features.extract</code>, <code>ranking_scores</code></td></tr>
+  <tr><td>Handbook [2]</td><td>10.4 (function-based)</td><td>7 hàm + đạo hàm, HMM + GMM, log-lik / Ns</td><td><code>hmm_system.handbook_functions</code>, <code>HMMVerifier</code></td></tr>
+  <tr><td>Handbook [2]</td><td>10.4 (fusion)</td><td>Ghép max / sum</td><td><code>fusion.fuse</code>, <code>cv_fusion</code></td></tr>
+  <tr><td>Kholmatov &amp; Yanikoglu [3]</td><td>(đội 6)</td><td>DTW + chuẩn hóa theo tập tham chiếu + bộ phân lớp tuyến tính</td><td>T4 của Lợi</td></tr>
+</table>
+
+<h3>Tài liệu tham khảo</h3>
+<ol class="ref">
+  <li>D.-Y. Yeung et al., "SVC2004: First International Signature Verification Competition," <i>Proc. ICBA 2004</i>, LNCS 3072, pp. 16–22, 2004. Kết quả 40 người: cse.hkust.edu.hk/svc2004/results-EER1.html, results-EER2.html.</li>
+  <li>J. Fierrez, J. Ortega-Garcia, "On-Line Signature Verification," in A. K. Jain, P. Flynn, A. A. Ross (eds.), <i>Handbook of Biometrics</i>, Springer, 2008, ch. 10, pp. 189–209.</li>
+  <li>A. Kholmatov, B. Yanikoglu, "Identity authentication using improved online signature verification method," <i>Pattern Recognition Letters</i>, 26(15), pp. 2400–2408, 2005.</li>
+</ol>
+</main>
+</div>
+</body>
+</html>
