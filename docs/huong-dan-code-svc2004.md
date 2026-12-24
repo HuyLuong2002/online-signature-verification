@@ -11,8 +11,9 @@ Cập nhật 19/12/2026. Đọc kèm `docs/phan-tich-bai-bao-svc2004.md` (giao t
 | `src/svc_protocol.py` | T2 | Lượt thử SVC2004, chấm điểm, EER theo (người, lượt), TB / SD / Max / Min, EER ngưỡng chung, CV theo người |
 | `src/hmm_system.py` | T5 | `HMMVerifier`: 14 / 12 hàm thời gian theo Handbook, HMM trái sang phải + GMM |
 | `src/global_features.py` | T6 | 61 đặc trưng toàn cục từ Bảng 10.1, xếp hạng theo công thức 10.1, `GlobalParzenVerifier` |
+| `src/fusion.py` | T7 | Chuẩn hóa, ghép điểm (sum / max), chọn bằng CV theo người |
 | `src/run_svc_experiments.py` | T8 | Chạy CV cho HMM và đặc trưng toàn cục, ghi điểm và bảng so sánh vào `results/svc2004/` |
-| `tests/test_svc_protocol.py` | | Kiểm tra giao thức và giao diện hệ thống trên dữ liệu giả (lưu ý: `.gitignore` đang bỏ qua `/tests`) |
+| `tests/test_svc_protocol.py`, `tests/test_fusion.py` | | Kiểm tra giao thức và giao diện hệ thống trên dữ liệu giả (lưu ý: `.gitignore` đang bỏ qua `/tests`) |
 | `kaggle/svc2004_kaggle.ipynb` | T8 | Chạy `run_svc_experiments` trên Kaggle, vẽ đồ thị, đóng gói kết quả |
 
 Thư viện mới: `scikit-learn`, `hmmlearn` (đã thêm vào `requirements.txt`).
@@ -66,10 +67,35 @@ print(res.summary, res.chosen)
 Với kiểu đội 6 (bộ phân lớp tuyến tính trên vector 3 chiều), đặt `needs_fit = True` và học bộ
 phân lớp trong `fit()` chỉ từ `users` được truyền vào. CV sẽ tự fit lại ở mỗi fold.
 
-### 2.3 Ghép điểm (T7)
-Điểm của từng hệ thống được lưu ở `results/svc2004/<system>_task<t>_scores.npz`; đọc bằng
+### 2.3 Ghép điểm (T7): `src/fusion.py` (đã có)
+Điểm của từng hệ thống nằm ở `results/<lần chạy>/svc2004/<system>_task<t>_scores.npz`; đọc bằng
 `svc_protocol.load_table()`. Khóa `(user, trial)`, giá trị `{"genuine": (10,), "skilled": (20,),
-"random": (20,)}`. DTW lưu cùng định dạng bằng `save_table()` thì hai bảng khớp nhau từng lượt.
+"random": (20,)}`. DTW chỉ cần lưu cùng định dạng bằng `save_table()` với tên
+`dtw_task<t>_scores.npz` (dùng chung file lượt thử), rồi chạy:
+
+```
+python -m src.fusion --run-dir results/20261219_1726_svc2004/svc2004 --extra-dir <thư mục có file DTW> --systems dtw hmm --tasks 1 2
+python -m src.fusion --run-dir ... --systems dtw hmm global --tasks 1 2
+```
+
+`fusion.py` chuẩn hóa điểm từng hệ thống về [0, 1] (minmax / zscore / tanh, học trên người trong tập
+học của fold), ghép theo `sum` có trọng số hoặc `max`, và chọn cách ghép bằng CV theo người (cùng
+fold với `svc_protocol.user_folds`). Chạy mất vài giây. Kết quả ghi vào `--run-dir`:
+`fusion_<các hệ thống>_task<t>_scores.npz`, `..._cv.json`, thêm dòng vào `summary.csv` và
+`comparison_fusion_....md`.
+
+Thử trước với HMM + đặc trưng toàn cục (24/12/2026), EER %:
+
+| | Skilled | Random |
+|---|---|---|
+| Task 1: HMM / toàn cục / ghép | 14.16 / 19.06 / **14.25** | 0.86 / 1.19 / **0.32** |
+| Task 2: HMM / toàn cục / ghép | 9.51 / 22.11 / **9.18** | 0.67 / 2.67 / **1.16** |
+
+Ghép với đặc trưng toàn cục gần như không giúp skilled vì hệ thống này yếu hơn HMM nhiều. Kỳ vọng
+chính là ghép DTW (mạnh với skilled) với HMM (mạnh với random).
+
+Lưu ý: cột "ngưỡng chung" của bảng ghép không có ý nghĩa nhiều, vì mỗi fold dùng tham số chuẩn hóa
+riêng nên điểm giữa các fold không cùng thang.
 
 ## 3. File lượt thử
 
