@@ -1,0 +1,1954 @@
+{
+ "model": "20261228_1250_svc2004",
+ "source": "SVC2004 Task 1, 40 người, 10 lượt / người; ngưỡng tính trên điểm CV theo người",
+ "dtw": {
+  "feats": [
+   "hb12",
+   "dxdy",
+   "xy",
+   "hb12~1.5",
+   "dxdy~1.5"
+  ],
+  "band": 0.1,
+  "a": [
+   -3.0680213254486794,
+   -1.3413427292456552,
+   -0.2503059146271864,
+   -3.79755957646543,
+   -2.7471541877183947,
+   -3.147746412226743,
+   4.483678105517959,
+   1.6372746300902539,
+   -0.019679641518376048,
+   0.849154831621886,
+   -0.6601771360876456,
+   -2.823480564420218,
+   -2.205976363174007,
+   -1.092644425970777,
+   -1.9529605071934188,
+   -6.508058235738302,
+   2.40911149798521
+  ],
+  "b": 0.19170620116928738,
+  "norm_range": [
+   [
+    [
+     0.4256998307813655,
+     0.4685052363695665
+    ],
+    [
+     0.08452785213983327,
+     0.0912018987890916
+    ],
+    [
+     0.02591513792637188,
+     0.03383547952223251
+    ],
+    [
+     0.4022220356138426,
+     0.4249899929306412
+    ],
+    [
+     0.07307089387725003,
+     0.08271642725299827
+    ]
+   ],
+   [
+    [
+     1.1894442558044183,
+     1.400081263309107
+    ],
+    [
+     0.3725804794681672,
+     0.4681119850278661
+    ],
+    [
+     0.2321480328099696,
+     0.3787166043194264
+    ],
+    [
+     1.148028487776955,
+     1.375552767780874
+    ],
+    [
+     0.358537985953188,
+     0.4562324163414999
+    ]
+   ]
+  ]
+ },
+ "hmm": {
+  "states": 8,
+  "mix": 32,
+  "relevance": 4,
+  "stay": -0.03689285509286796,
+  "move": -3.3181270920118484,
+  "a": [
+   3.5012874713101088,
+   -1.800950728809136,
+   1.4993868671933974
+  ],
+  "b": -0.8800067340027712,
+  "loo_range": [
+   [
+    0.5113887935983265,
+    0.027380651987541645
+   ],
+   [
+    2.4293255702099863,
+    0.6661581970027552
+   ]
+  ]
+ },
+ "weights": {
+  "dtw": 0.55,
+  "hmm": 0.45
+ },
+ "methods": {
+  "dtw": {
+   "threshold": 0.5196575239911492,
+   "eer_skilled": 15.9,
+   "far_skilled": 15.9,
+   "far_random": 0.0,
+   "frr": 15.9,
+   "curve": [
+    {
+     "threshold": 0.0,
+     "far_skilled": 100.0,
+     "far_random": 100.0,
+     "frr": 0.0
+    },
+    {
+     "threshold": 0.01,
+     "far_skilled": 74.81,
+     "far_random": 3.39,
+     "frr": 0.1
+    },
+    {
+     "threshold": 0.02,
+     "far_skilled": 66.94,
+     "far_random": 1.86,
+     "frr": 0.32
+    },
+    {
+     "threshold": 0.03,
+     "far_skilled": 61.34,
+     "far_random": 1.18,
+     "frr": 0.9
+    },
+    {
+     "threshold": 0.04,
+     "far_skilled": 57.41,
+     "far_random": 0.73,
+     "frr": 1.12
+    },
+    {
+     "threshold": 0.05,
+     "far_skilled": 53.96,
+     "far_random": 0.57,
+     "frr": 1.55
+    },
+    {
+     "threshold": 0.06,
+     "far_skilled": 51.49,
+     "far_random": 0.44,
+     "frr": 2.0
+    },
+    {
+     "threshold": 0.07,
+     "far_skilled": 49.26,
+     "far_random": 0.34,
+     "frr": 2.28
+    },
+    {
+     "threshold": 0.08,
+     "far_skilled": 47.06,
+     "far_random": 0.31,
+     "frr": 2.48
+    },
+    {
+     "threshold": 0.09,
+     "far_skilled": 45.25,
+     "far_random": 0.26,
+     "frr": 2.8
+    },
+    {
+     "threshold": 0.1,
+     "far_skilled": 43.49,
+     "far_random": 0.22,
+     "frr": 3.1
+    },
+    {
+     "threshold": 0.11,
+     "far_skilled": 41.9,
+     "far_random": 0.19,
+     "frr": 3.4
+    },
+    {
+     "threshold": 0.12,
+     "far_skilled": 40.56,
+     "far_random": 0.19,
+     "frr": 3.63
+    },
+    {
+     "threshold": 0.13,
+     "far_skilled": 39.38,
+     "far_random": 0.15,
+     "frr": 3.93
+    },
+    {
+     "threshold": 0.14,
+     "far_skilled": 38.44,
+     "far_random": 0.12,
+     "frr": 4.07
+    },
+    {
+     "threshold": 0.15,
+     "far_skilled": 37.23,
+     "far_random": 0.12,
+     "frr": 4.25
+    },
+    {
+     "threshold": 0.16,
+     "far_skilled": 36.19,
+     "far_random": 0.11,
+     "frr": 4.65
+    },
+    {
+     "threshold": 0.17,
+     "far_skilled": 35.24,
+     "far_random": 0.11,
+     "frr": 4.95
+    },
+    {
+     "threshold": 0.18,
+     "far_skilled": 34.44,
+     "far_random": 0.1,
+     "frr": 5.2
+    },
+    {
+     "threshold": 0.19,
+     "far_skilled": 33.6,
+     "far_random": 0.09,
+     "frr": 5.53
+    },
+    {
+     "threshold": 0.2,
+     "far_skilled": 32.9,
+     "far_random": 0.07,
+     "frr": 5.73
+    },
+    {
+     "threshold": 0.21,
+     "far_skilled": 32.25,
+     "far_random": 0.07,
+     "frr": 6.05
+    },
+    {
+     "threshold": 0.22,
+     "far_skilled": 31.64,
+     "far_random": 0.07,
+     "frr": 6.3
+    },
+    {
+     "threshold": 0.23,
+     "far_skilled": 31.05,
+     "far_random": 0.06,
+     "frr": 6.63
+    },
+    {
+     "threshold": 0.24,
+     "far_skilled": 30.48,
+     "far_random": 0.05,
+     "frr": 6.87
+    },
+    {
+     "threshold": 0.25,
+     "far_skilled": 29.74,
+     "far_random": 0.04,
+     "frr": 7.25
+    },
+    {
+     "threshold": 0.26,
+     "far_skilled": 29.05,
+     "far_random": 0.03,
+     "frr": 7.67
+    },
+    {
+     "threshold": 0.27,
+     "far_skilled": 28.49,
+     "far_random": 0.01,
+     "frr": 7.83
+    },
+    {
+     "threshold": 0.28,
+     "far_skilled": 27.94,
+     "far_random": 0.01,
+     "frr": 8.17
+    },
+    {
+     "threshold": 0.29,
+     "far_skilled": 27.46,
+     "far_random": 0.0,
+     "frr": 8.4
+    },
+    {
+     "threshold": 0.3,
+     "far_skilled": 26.84,
+     "far_random": 0.0,
+     "frr": 8.65
+    },
+    {
+     "threshold": 0.31,
+     "far_skilled": 26.22,
+     "far_random": 0.0,
+     "frr": 8.88
+    },
+    {
+     "threshold": 0.32,
+     "far_skilled": 25.6,
+     "far_random": 0.0,
+     "frr": 9.13
+    },
+    {
+     "threshold": 0.33,
+     "far_skilled": 25.04,
+     "far_random": 0.0,
+     "frr": 9.38
+    },
+    {
+     "threshold": 0.34,
+     "far_skilled": 24.68,
+     "far_random": 0.0,
+     "frr": 9.68
+    },
+    {
+     "threshold": 0.35,
+     "far_skilled": 24.25,
+     "far_random": 0.0,
+     "frr": 9.88
+    },
+    {
+     "threshold": 0.36,
+     "far_skilled": 23.57,
+     "far_random": 0.0,
+     "frr": 10.18
+    },
+    {
+     "threshold": 0.37,
+     "far_skilled": 23.1,
+     "far_random": 0.0,
+     "frr": 10.52
+    },
+    {
+     "threshold": 0.38,
+     "far_skilled": 22.45,
+     "far_random": 0.0,
+     "frr": 10.8
+    },
+    {
+     "threshold": 0.39,
+     "far_skilled": 21.86,
+     "far_random": 0.0,
+     "frr": 11.08
+    },
+    {
+     "threshold": 0.4,
+     "far_skilled": 21.35,
+     "far_random": 0.0,
+     "frr": 11.42
+    },
+    {
+     "threshold": 0.41,
+     "far_skilled": 20.89,
+     "far_random": 0.0,
+     "frr": 11.78
+    },
+    {
+     "threshold": 0.42,
+     "far_skilled": 20.44,
+     "far_random": 0.0,
+     "frr": 12.08
+    },
+    {
+     "threshold": 0.43,
+     "far_skilled": 20.01,
+     "far_random": 0.0,
+     "frr": 12.42
+    },
+    {
+     "threshold": 0.44,
+     "far_skilled": 19.56,
+     "far_random": 0.0,
+     "frr": 12.78
+    },
+    {
+     "threshold": 0.45,
+     "far_skilled": 19.02,
+     "far_random": 0.0,
+     "frr": 13.12
+    },
+    {
+     "threshold": 0.46,
+     "far_skilled": 18.62,
+     "far_random": 0.0,
+     "frr": 13.42
+    },
+    {
+     "threshold": 0.47,
+     "far_skilled": 18.11,
+     "far_random": 0.0,
+     "frr": 13.85
+    },
+    {
+     "threshold": 0.48,
+     "far_skilled": 17.65,
+     "far_random": 0.0,
+     "frr": 14.38
+    },
+    {
+     "threshold": 0.49,
+     "far_skilled": 17.24,
+     "far_random": 0.0,
+     "frr": 14.88
+    },
+    {
+     "threshold": 0.5,
+     "far_skilled": 16.74,
+     "far_random": 0.0,
+     "frr": 15.08
+    },
+    {
+     "threshold": 0.51,
+     "far_skilled": 16.32,
+     "far_random": 0.0,
+     "frr": 15.53
+    },
+    {
+     "threshold": 0.52,
+     "far_skilled": 15.88,
+     "far_random": 0.0,
+     "frr": 15.9
+    },
+    {
+     "threshold": 0.53,
+     "far_skilled": 15.47,
+     "far_random": 0.0,
+     "frr": 16.23
+    },
+    {
+     "threshold": 0.54,
+     "far_skilled": 15.06,
+     "far_random": 0.0,
+     "frr": 16.57
+    },
+    {
+     "threshold": 0.55,
+     "far_skilled": 14.69,
+     "far_random": 0.0,
+     "frr": 17.03
+    },
+    {
+     "threshold": 0.56,
+     "far_skilled": 14.3,
+     "far_random": 0.0,
+     "frr": 17.33
+    },
+    {
+     "threshold": 0.57,
+     "far_skilled": 13.99,
+     "far_random": 0.0,
+     "frr": 17.65
+    },
+    {
+     "threshold": 0.58,
+     "far_skilled": 13.7,
+     "far_random": 0.0,
+     "frr": 18.0
+    },
+    {
+     "threshold": 0.59,
+     "far_skilled": 13.38,
+     "far_random": 0.0,
+     "frr": 18.4
+    },
+    {
+     "threshold": 0.6,
+     "far_skilled": 12.96,
+     "far_random": 0.0,
+     "frr": 18.67
+    },
+    {
+     "threshold": 0.61,
+     "far_skilled": 12.5,
+     "far_random": 0.0,
+     "frr": 18.97
+    },
+    {
+     "threshold": 0.62,
+     "far_skilled": 12.07,
+     "far_random": 0.0,
+     "frr": 19.35
+    },
+    {
+     "threshold": 0.63,
+     "far_skilled": 11.8,
+     "far_random": 0.0,
+     "frr": 19.75
+    },
+    {
+     "threshold": 0.64,
+     "far_skilled": 11.43,
+     "far_random": 0.0,
+     "frr": 20.2
+    },
+    {
+     "threshold": 0.65,
+     "far_skilled": 11.09,
+     "far_random": 0.0,
+     "frr": 20.55
+    },
+    {
+     "threshold": 0.66,
+     "far_skilled": 10.76,
+     "far_random": 0.0,
+     "frr": 21.1
+    },
+    {
+     "threshold": 0.67,
+     "far_skilled": 10.35,
+     "far_random": 0.0,
+     "frr": 21.73
+    },
+    {
+     "threshold": 0.68,
+     "far_skilled": 9.96,
+     "far_random": 0.0,
+     "frr": 22.18
+    },
+    {
+     "threshold": 0.69,
+     "far_skilled": 9.54,
+     "far_random": 0.0,
+     "frr": 22.6
+    },
+    {
+     "threshold": 0.7,
+     "far_skilled": 9.22,
+     "far_random": 0.0,
+     "frr": 22.98
+    },
+    {
+     "threshold": 0.71,
+     "far_skilled": 8.89,
+     "far_random": 0.0,
+     "frr": 23.6
+    },
+    {
+     "threshold": 0.72,
+     "far_skilled": 8.55,
+     "far_random": 0.0,
+     "frr": 23.95
+    },
+    {
+     "threshold": 0.73,
+     "far_skilled": 8.24,
+     "far_random": 0.0,
+     "frr": 24.8
+    },
+    {
+     "threshold": 0.74,
+     "far_skilled": 7.79,
+     "far_random": 0.0,
+     "frr": 25.4
+    },
+    {
+     "threshold": 0.75,
+     "far_skilled": 7.45,
+     "far_random": 0.0,
+     "frr": 25.9
+    },
+    {
+     "threshold": 0.76,
+     "far_skilled": 7.15,
+     "far_random": 0.0,
+     "frr": 26.52
+    },
+    {
+     "threshold": 0.77,
+     "far_skilled": 6.75,
+     "far_random": 0.0,
+     "frr": 27.32
+    },
+    {
+     "threshold": 0.78,
+     "far_skilled": 6.5,
+     "far_random": 0.0,
+     "frr": 27.9
+    },
+    {
+     "threshold": 0.79,
+     "far_skilled": 6.22,
+     "far_random": 0.0,
+     "frr": 28.85
+    },
+    {
+     "threshold": 0.8,
+     "far_skilled": 5.99,
+     "far_random": 0.0,
+     "frr": 29.67
+    },
+    {
+     "threshold": 0.81,
+     "far_skilled": 5.56,
+     "far_random": 0.0,
+     "frr": 30.37
+    },
+    {
+     "threshold": 0.82,
+     "far_skilled": 5.34,
+     "far_random": 0.0,
+     "frr": 31.43
+    },
+    {
+     "threshold": 0.83,
+     "far_skilled": 5.08,
+     "far_random": 0.0,
+     "frr": 32.65
+    },
+    {
+     "threshold": 0.84,
+     "far_skilled": 4.72,
+     "far_random": 0.0,
+     "frr": 33.58
+    },
+    {
+     "threshold": 0.85,
+     "far_skilled": 4.41,
+     "far_random": 0.0,
+     "frr": 34.42
+    },
+    {
+     "threshold": 0.86,
+     "far_skilled": 4.19,
+     "far_random": 0.0,
+     "frr": 35.4
+    },
+    {
+     "threshold": 0.87,
+     "far_skilled": 3.76,
+     "far_random": 0.0,
+     "frr": 36.7
+    },
+    {
+     "threshold": 0.88,
+     "far_skilled": 3.51,
+     "far_random": 0.0,
+     "frr": 37.95
+    },
+    {
+     "threshold": 0.89,
+     "far_skilled": 3.23,
+     "far_random": 0.0,
+     "frr": 39.35
+    },
+    {
+     "threshold": 0.9,
+     "far_skilled": 2.9,
+     "far_random": 0.0,
+     "frr": 41.07
+    },
+    {
+     "threshold": 0.91,
+     "far_skilled": 2.54,
+     "far_random": 0.0,
+     "frr": 42.47
+    },
+    {
+     "threshold": 0.92,
+     "far_skilled": 2.26,
+     "far_random": 0.0,
+     "frr": 44.57
+    },
+    {
+     "threshold": 0.93,
+     "far_skilled": 1.95,
+     "far_random": 0.0,
+     "frr": 46.8
+    },
+    {
+     "threshold": 0.94,
+     "far_skilled": 1.74,
+     "far_random": 0.0,
+     "frr": 49.42
+    },
+    {
+     "threshold": 0.95,
+     "far_skilled": 1.39,
+     "far_random": 0.0,
+     "frr": 52.45
+    },
+    {
+     "threshold": 0.96,
+     "far_skilled": 1.06,
+     "far_random": 0.0,
+     "frr": 55.95
+    },
+    {
+     "threshold": 0.97,
+     "far_skilled": 0.73,
+     "far_random": 0.0,
+     "frr": 60.13
+    },
+    {
+     "threshold": 0.98,
+     "far_skilled": 0.41,
+     "far_random": 0.0,
+     "frr": 66.1
+    },
+    {
+     "threshold": 0.99,
+     "far_skilled": 0.19,
+     "far_random": 0.0,
+     "frr": 75.9
+    },
+    {
+     "threshold": 1.0,
+     "far_skilled": 0.0,
+     "far_random": 0.0,
+     "frr": 100.0
+    }
+   ]
+  },
+  "hmm": {
+   "threshold": 0.7480624861575532,
+   "eer_skilled": 18.0,
+   "far_skilled": 18.0,
+   "far_random": 0.0,
+   "frr": 18.0,
+   "curve": [
+    {
+     "threshold": 0.0,
+     "far_skilled": 100.0,
+     "far_random": 100.0,
+     "frr": 0.0
+    },
+    {
+     "threshold": 0.01,
+     "far_skilled": 95.33,
+     "far_random": 20.82,
+     "frr": 0.0
+    },
+    {
+     "threshold": 0.02,
+     "far_skilled": 92.6,
+     "far_random": 10.5,
+     "frr": 0.15
+    },
+    {
+     "threshold": 0.03,
+     "far_skilled": 90.42,
+     "far_random": 6.3,
+     "frr": 0.28
+    },
+    {
+     "threshold": 0.04,
+     "far_skilled": 88.14,
+     "far_random": 4.4,
+     "frr": 0.38
+    },
+    {
+     "threshold": 0.05,
+     "far_skilled": 86.45,
+     "far_random": 3.11,
+     "frr": 0.58
+    },
+    {
+     "threshold": 0.06,
+     "far_skilled": 84.89,
+     "far_random": 2.31,
+     "frr": 0.72
+    },
+    {
+     "threshold": 0.07,
+     "far_skilled": 83.1,
+     "far_random": 1.88,
+     "frr": 1.0
+    },
+    {
+     "threshold": 0.08,
+     "far_skilled": 81.53,
+     "far_random": 1.43,
+     "frr": 1.18
+    },
+    {
+     "threshold": 0.09,
+     "far_skilled": 79.95,
+     "far_random": 1.1,
+     "frr": 1.48
+    },
+    {
+     "threshold": 0.1,
+     "far_skilled": 78.77,
+     "far_random": 0.79,
+     "frr": 1.62
+    },
+    {
+     "threshold": 0.11,
+     "far_skilled": 77.44,
+     "far_random": 0.64,
+     "frr": 1.85
+    },
+    {
+     "threshold": 0.12,
+     "far_skilled": 76.25,
+     "far_random": 0.57,
+     "frr": 2.08
+    },
+    {
+     "threshold": 0.13,
+     "far_skilled": 74.98,
+     "far_random": 0.51,
+     "frr": 2.35
+    },
+    {
+     "threshold": 0.14,
+     "far_skilled": 73.8,
+     "far_random": 0.46,
+     "frr": 2.45
+    },
+    {
+     "threshold": 0.15,
+     "far_skilled": 72.69,
+     "far_random": 0.38,
+     "frr": 2.58
+    },
+    {
+     "threshold": 0.16,
+     "far_skilled": 71.43,
+     "far_random": 0.35,
+     "frr": 2.82
+    },
+    {
+     "threshold": 0.17,
+     "far_skilled": 70.36,
+     "far_random": 0.29,
+     "frr": 3.0
+    },
+    {
+     "threshold": 0.18,
+     "far_skilled": 69.46,
+     "far_random": 0.24,
+     "frr": 3.2
+    },
+    {
+     "threshold": 0.19,
+     "far_skilled": 68.38,
+     "far_random": 0.22,
+     "frr": 3.35
+    },
+    {
+     "threshold": 0.2,
+     "far_skilled": 67.31,
+     "far_random": 0.21,
+     "frr": 3.43
+    },
+    {
+     "threshold": 0.21,
+     "far_skilled": 66.26,
+     "far_random": 0.2,
+     "frr": 3.67
+    },
+    {
+     "threshold": 0.22,
+     "far_skilled": 64.96,
+     "far_random": 0.2,
+     "frr": 3.9
+    },
+    {
+     "threshold": 0.23,
+     "far_skilled": 63.98,
+     "far_random": 0.16,
+     "frr": 4.15
+    },
+    {
+     "threshold": 0.24,
+     "far_skilled": 62.88,
+     "far_random": 0.1,
+     "frr": 4.35
+    },
+    {
+     "threshold": 0.25,
+     "far_skilled": 61.96,
+     "far_random": 0.1,
+     "frr": 4.47
+    },
+    {
+     "threshold": 0.26,
+     "far_skilled": 60.9,
+     "far_random": 0.09,
+     "frr": 4.65
+    },
+    {
+     "threshold": 0.27,
+     "far_skilled": 59.9,
+     "far_random": 0.07,
+     "frr": 4.77
+    },
+    {
+     "threshold": 0.28,
+     "far_skilled": 58.89,
+     "far_random": 0.05,
+     "frr": 4.97
+    },
+    {
+     "threshold": 0.29,
+     "far_skilled": 57.77,
+     "far_random": 0.05,
+     "frr": 5.1
+    },
+    {
+     "threshold": 0.3,
+     "far_skilled": 56.79,
+     "far_random": 0.05,
+     "frr": 5.25
+    },
+    {
+     "threshold": 0.31,
+     "far_skilled": 55.73,
+     "far_random": 0.05,
+     "frr": 5.47
+    },
+    {
+     "threshold": 0.32,
+     "far_skilled": 54.84,
+     "far_random": 0.05,
+     "frr": 5.63
+    },
+    {
+     "threshold": 0.33,
+     "far_skilled": 53.85,
+     "far_random": 0.05,
+     "frr": 5.75
+    },
+    {
+     "threshold": 0.34,
+     "far_skilled": 53.05,
+     "far_random": 0.05,
+     "frr": 6.05
+    },
+    {
+     "threshold": 0.35,
+     "far_skilled": 52.28,
+     "far_random": 0.05,
+     "frr": 6.23
+    },
+    {
+     "threshold": 0.36,
+     "far_skilled": 51.36,
+     "far_random": 0.05,
+     "frr": 6.53
+    },
+    {
+     "threshold": 0.37,
+     "far_skilled": 50.52,
+     "far_random": 0.05,
+     "frr": 6.83
+    },
+    {
+     "threshold": 0.38,
+     "far_skilled": 49.79,
+     "far_random": 0.05,
+     "frr": 7.0
+    },
+    {
+     "threshold": 0.39,
+     "far_skilled": 49.2,
+     "far_random": 0.05,
+     "frr": 7.17
+    },
+    {
+     "threshold": 0.4,
+     "far_skilled": 48.1,
+     "far_random": 0.05,
+     "frr": 7.35
+    },
+    {
+     "threshold": 0.41,
+     "far_skilled": 47.33,
+     "far_random": 0.05,
+     "frr": 7.57
+    },
+    {
+     "threshold": 0.42,
+     "far_skilled": 46.42,
+     "far_random": 0.05,
+     "frr": 7.75
+    },
+    {
+     "threshold": 0.43,
+     "far_skilled": 45.52,
+     "far_random": 0.05,
+     "frr": 7.93
+    },
+    {
+     "threshold": 0.44,
+     "far_skilled": 44.82,
+     "far_random": 0.05,
+     "frr": 8.15
+    },
+    {
+     "threshold": 0.45,
+     "far_skilled": 43.9,
+     "far_random": 0.05,
+     "frr": 8.4
+    },
+    {
+     "threshold": 0.46,
+     "far_skilled": 42.9,
+     "far_random": 0.05,
+     "frr": 8.7
+    },
+    {
+     "threshold": 0.47,
+     "far_skilled": 42.04,
+     "far_random": 0.04,
+     "frr": 8.9
+    },
+    {
+     "threshold": 0.48,
+     "far_skilled": 41.06,
+     "far_random": 0.04,
+     "frr": 9.07
+    },
+    {
+     "threshold": 0.49,
+     "far_skilled": 40.21,
+     "far_random": 0.04,
+     "frr": 9.42
+    },
+    {
+     "threshold": 0.5,
+     "far_skilled": 39.1,
+     "far_random": 0.04,
+     "frr": 9.68
+    },
+    {
+     "threshold": 0.51,
+     "far_skilled": 38.14,
+     "far_random": 0.04,
+     "frr": 9.78
+    },
+    {
+     "threshold": 0.52,
+     "far_skilled": 37.19,
+     "far_random": 0.04,
+     "frr": 9.92
+    },
+    {
+     "threshold": 0.53,
+     "far_skilled": 36.43,
+     "far_random": 0.04,
+     "frr": 10.05
+    },
+    {
+     "threshold": 0.54,
+     "far_skilled": 35.59,
+     "far_random": 0.03,
+     "frr": 10.35
+    },
+    {
+     "threshold": 0.55,
+     "far_skilled": 34.7,
+     "far_random": 0.03,
+     "frr": 10.55
+    },
+    {
+     "threshold": 0.56,
+     "far_skilled": 33.8,
+     "far_random": 0.03,
+     "frr": 10.85
+    },
+    {
+     "threshold": 0.57,
+     "far_skilled": 32.82,
+     "far_random": 0.03,
+     "frr": 11.1
+    },
+    {
+     "threshold": 0.58,
+     "far_skilled": 31.86,
+     "far_random": 0.03,
+     "frr": 11.38
+    },
+    {
+     "threshold": 0.59,
+     "far_skilled": 31.01,
+     "far_random": 0.03,
+     "frr": 11.6
+    },
+    {
+     "threshold": 0.6,
+     "far_skilled": 30.03,
+     "far_random": 0.03,
+     "frr": 11.72
+    },
+    {
+     "threshold": 0.61,
+     "far_skilled": 28.89,
+     "far_random": 0.03,
+     "frr": 12.2
+    },
+    {
+     "threshold": 0.62,
+     "far_skilled": 28.16,
+     "far_random": 0.03,
+     "frr": 12.52
+    },
+    {
+     "threshold": 0.63,
+     "far_skilled": 27.39,
+     "far_random": 0.03,
+     "frr": 12.75
+    },
+    {
+     "threshold": 0.64,
+     "far_skilled": 26.51,
+     "far_random": 0.03,
+     "frr": 13.2
+    },
+    {
+     "threshold": 0.65,
+     "far_skilled": 25.75,
+     "far_random": 0.03,
+     "frr": 13.55
+    },
+    {
+     "threshold": 0.66,
+     "far_skilled": 24.89,
+     "far_random": 0.03,
+     "frr": 13.85
+    },
+    {
+     "threshold": 0.67,
+     "far_skilled": 24.09,
+     "far_random": 0.03,
+     "frr": 14.4
+    },
+    {
+     "threshold": 0.68,
+     "far_skilled": 23.19,
+     "far_random": 0.03,
+     "frr": 14.62
+    },
+    {
+     "threshold": 0.69,
+     "far_skilled": 22.3,
+     "far_random": 0.03,
+     "frr": 15.15
+    },
+    {
+     "threshold": 0.7,
+     "far_skilled": 21.52,
+     "far_random": 0.01,
+     "frr": 15.65
+    },
+    {
+     "threshold": 0.71,
+     "far_skilled": 20.85,
+     "far_random": 0.0,
+     "frr": 16.1
+    },
+    {
+     "threshold": 0.72,
+     "far_skilled": 20.05,
+     "far_random": 0.0,
+     "frr": 16.6
+    },
+    {
+     "threshold": 0.73,
+     "far_skilled": 19.31,
+     "far_random": 0.0,
+     "frr": 17.05
+    },
+    {
+     "threshold": 0.74,
+     "far_skilled": 18.6,
+     "far_random": 0.0,
+     "frr": 17.53
+    },
+    {
+     "threshold": 0.75,
+     "far_skilled": 17.86,
+     "far_random": 0.0,
+     "frr": 18.2
+    },
+    {
+     "threshold": 0.76,
+     "far_skilled": 17.15,
+     "far_random": 0.0,
+     "frr": 18.83
+    },
+    {
+     "threshold": 0.77,
+     "far_skilled": 16.24,
+     "far_random": 0.0,
+     "frr": 19.85
+    },
+    {
+     "threshold": 0.78,
+     "far_skilled": 15.3,
+     "far_random": 0.0,
+     "frr": 20.6
+    },
+    {
+     "threshold": 0.79,
+     "far_skilled": 14.51,
+     "far_random": 0.0,
+     "frr": 21.38
+    },
+    {
+     "threshold": 0.8,
+     "far_skilled": 13.78,
+     "far_random": 0.0,
+     "frr": 22.48
+    },
+    {
+     "threshold": 0.81,
+     "far_skilled": 12.9,
+     "far_random": 0.0,
+     "frr": 23.42
+    },
+    {
+     "threshold": 0.82,
+     "far_skilled": 12.01,
+     "far_random": 0.0,
+     "frr": 24.55
+    },
+    {
+     "threshold": 0.83,
+     "far_skilled": 10.96,
+     "far_random": 0.0,
+     "frr": 26.0
+    },
+    {
+     "threshold": 0.84,
+     "far_skilled": 10.04,
+     "far_random": 0.0,
+     "frr": 27.25
+    },
+    {
+     "threshold": 0.85,
+     "far_skilled": 9.12,
+     "far_random": 0.0,
+     "frr": 28.73
+    },
+    {
+     "threshold": 0.86,
+     "far_skilled": 8.18,
+     "far_random": 0.0,
+     "frr": 30.03
+    },
+    {
+     "threshold": 0.87,
+     "far_skilled": 7.36,
+     "far_random": 0.0,
+     "frr": 31.57
+    },
+    {
+     "threshold": 0.88,
+     "far_skilled": 6.5,
+     "far_random": 0.0,
+     "frr": 33.48
+    },
+    {
+     "threshold": 0.89,
+     "far_skilled": 5.91,
+     "far_random": 0.0,
+     "frr": 35.15
+    },
+    {
+     "threshold": 0.9,
+     "far_skilled": 5.08,
+     "far_random": 0.0,
+     "frr": 38.22
+    },
+    {
+     "threshold": 0.91,
+     "far_skilled": 4.39,
+     "far_random": 0.0,
+     "frr": 41.25
+    },
+    {
+     "threshold": 0.92,
+     "far_skilled": 3.91,
+     "far_random": 0.0,
+     "frr": 44.2
+    },
+    {
+     "threshold": 0.93,
+     "far_skilled": 3.25,
+     "far_random": 0.0,
+     "frr": 48.15
+    },
+    {
+     "threshold": 0.94,
+     "far_skilled": 2.67,
+     "far_random": 0.0,
+     "frr": 52.23
+    },
+    {
+     "threshold": 0.95,
+     "far_skilled": 2.26,
+     "far_random": 0.0,
+     "frr": 58.42
+    },
+    {
+     "threshold": 0.96,
+     "far_skilled": 1.91,
+     "far_random": 0.0,
+     "frr": 63.85
+    },
+    {
+     "threshold": 0.97,
+     "far_skilled": 1.36,
+     "far_random": 0.0,
+     "frr": 69.35
+    },
+    {
+     "threshold": 0.98,
+     "far_skilled": 1.05,
+     "far_random": 0.0,
+     "frr": 76.05
+    },
+    {
+     "threshold": 0.99,
+     "far_skilled": 0.64,
+     "far_random": 0.0,
+     "frr": 85.42
+    },
+    {
+     "threshold": 1.0,
+     "far_skilled": 0.0,
+     "far_random": 0.0,
+     "frr": 100.0
+    }
+   ]
+  },
+  "fusion": {
+   "threshold": 0.6027115942871112,
+   "eer_skilled": 14.87,
+   "far_skilled": 14.86,
+   "far_random": 0.0,
+   "frr": 14.88,
+   "curve": [
+    {
+     "threshold": 0.0,
+     "far_skilled": 100.0,
+     "far_random": 100.0,
+     "frr": 0.0
+    },
+    {
+     "threshold": 0.01,
+     "far_skilled": 86.09,
+     "far_random": 4.2,
+     "frr": 0.0
+    },
+    {
+     "threshold": 0.02,
+     "far_skilled": 81.03,
+     "far_random": 1.86,
+     "frr": 0.05
+    },
+    {
+     "threshold": 0.03,
+     "far_skilled": 76.62,
+     "far_random": 0.97,
+     "frr": 0.15
+    },
+    {
+     "threshold": 0.04,
+     "far_skilled": 72.71,
+     "far_random": 0.7,
+     "frr": 0.28
+    },
+    {
+     "threshold": 0.05,
+     "far_skilled": 69.6,
+     "far_random": 0.5,
+     "frr": 0.42
+    },
+    {
+     "threshold": 0.06,
+     "far_skilled": 67.04,
+     "far_random": 0.36,
+     "frr": 0.68
+    },
+    {
+     "threshold": 0.07,
+     "far_skilled": 64.46,
+     "far_random": 0.3,
+     "frr": 0.9
+    },
+    {
+     "threshold": 0.08,
+     "far_skilled": 62.0,
+     "far_random": 0.22,
+     "frr": 1.2
+    },
+    {
+     "threshold": 0.09,
+     "far_skilled": 59.6,
+     "far_random": 0.15,
+     "frr": 1.55
+    },
+    {
+     "threshold": 0.1,
+     "far_skilled": 57.77,
+     "far_random": 0.12,
+     "frr": 1.78
+    },
+    {
+     "threshold": 0.11,
+     "far_skilled": 56.2,
+     "far_random": 0.12,
+     "frr": 1.98
+    },
+    {
+     "threshold": 0.12,
+     "far_skilled": 54.44,
+     "far_random": 0.07,
+     "frr": 2.3
+    },
+    {
+     "threshold": 0.13,
+     "far_skilled": 52.79,
+     "far_random": 0.06,
+     "frr": 2.5
+    },
+    {
+     "threshold": 0.14,
+     "far_skilled": 50.99,
+     "far_random": 0.06,
+     "frr": 2.88
+    },
+    {
+     "threshold": 0.15,
+     "far_skilled": 49.43,
+     "far_random": 0.04,
+     "frr": 3.17
+    },
+    {
+     "threshold": 0.16,
+     "far_skilled": 48.18,
+     "far_random": 0.04,
+     "frr": 3.3
+    },
+    {
+     "threshold": 0.17,
+     "far_skilled": 46.91,
+     "far_random": 0.03,
+     "frr": 3.47
+    },
+    {
+     "threshold": 0.18,
+     "far_skilled": 45.67,
+     "far_random": 0.03,
+     "frr": 3.73
+    },
+    {
+     "threshold": 0.19,
+     "far_skilled": 44.55,
+     "far_random": 0.03,
+     "frr": 3.97
+    },
+    {
+     "threshold": 0.2,
+     "far_skilled": 43.46,
+     "far_random": 0.0,
+     "frr": 4.13
+    },
+    {
+     "threshold": 0.21,
+     "far_skilled": 42.43,
+     "far_random": 0.0,
+     "frr": 4.2
+    },
+    {
+     "threshold": 0.22,
+     "far_skilled": 41.5,
+     "far_random": 0.0,
+     "frr": 4.37
+    },
+    {
+     "threshold": 0.23,
+     "far_skilled": 40.46,
+     "far_random": 0.0,
+     "frr": 4.65
+    },
+    {
+     "threshold": 0.24,
+     "far_skilled": 39.35,
+     "far_random": 0.0,
+     "frr": 4.95
+    },
+    {
+     "threshold": 0.25,
+     "far_skilled": 38.44,
+     "far_random": 0.0,
+     "frr": 5.07
+    },
+    {
+     "threshold": 0.26,
+     "far_skilled": 37.45,
+     "far_random": 0.0,
+     "frr": 5.3
+    },
+    {
+     "threshold": 0.27,
+     "far_skilled": 36.51,
+     "far_random": 0.0,
+     "frr": 5.63
+    },
+    {
+     "threshold": 0.28,
+     "far_skilled": 35.64,
+     "far_random": 0.0,
+     "frr": 5.93
+    },
+    {
+     "threshold": 0.29,
+     "far_skilled": 34.95,
+     "far_random": 0.0,
+     "frr": 6.07
+    },
+    {
+     "threshold": 0.3,
+     "far_skilled": 34.08,
+     "far_random": 0.0,
+     "frr": 6.25
+    },
+    {
+     "threshold": 0.31,
+     "far_skilled": 33.49,
+     "far_random": 0.0,
+     "frr": 6.4
+    },
+    {
+     "threshold": 0.32,
+     "far_skilled": 32.76,
+     "far_random": 0.0,
+     "frr": 6.73
+    },
+    {
+     "threshold": 0.33,
+     "far_skilled": 32.19,
+     "far_random": 0.0,
+     "frr": 7.05
+    },
+    {
+     "threshold": 0.34,
+     "far_skilled": 31.61,
+     "far_random": 0.0,
+     "frr": 7.37
+    },
+    {
+     "threshold": 0.35,
+     "far_skilled": 30.89,
+     "far_random": 0.0,
+     "frr": 7.63
+    },
+    {
+     "threshold": 0.36,
+     "far_skilled": 30.26,
+     "far_random": 0.0,
+     "frr": 7.83
+    },
+    {
+     "threshold": 0.37,
+     "far_skilled": 29.71,
+     "far_random": 0.0,
+     "frr": 8.15
+    },
+    {
+     "threshold": 0.38,
+     "far_skilled": 28.85,
+     "far_random": 0.0,
+     "frr": 8.27
+    },
+    {
+     "threshold": 0.39,
+     "far_skilled": 28.11,
+     "far_random": 0.0,
+     "frr": 8.63
+    },
+    {
+     "threshold": 0.4,
+     "far_skilled": 27.4,
+     "far_random": 0.0,
+     "frr": 8.73
+    },
+    {
+     "threshold": 0.41,
+     "far_skilled": 26.7,
+     "far_random": 0.0,
+     "frr": 9.0
+    },
+    {
+     "threshold": 0.42,
+     "far_skilled": 26.02,
+     "far_random": 0.0,
+     "frr": 9.25
+    },
+    {
+     "threshold": 0.43,
+     "far_skilled": 25.49,
+     "far_random": 0.0,
+     "frr": 9.52
+    },
+    {
+     "threshold": 0.44,
+     "far_skilled": 24.68,
+     "far_random": 0.0,
+     "frr": 9.85
+    },
+    {
+     "threshold": 0.45,
+     "far_skilled": 23.96,
+     "far_random": 0.0,
+     "frr": 10.12
+    },
+    {
+     "threshold": 0.46,
+     "far_skilled": 23.36,
+     "far_random": 0.0,
+     "frr": 10.38
+    },
+    {
+     "threshold": 0.47,
+     "far_skilled": 22.55,
+     "far_random": 0.0,
+     "frr": 10.65
+    },
+    {
+     "threshold": 0.48,
+     "far_skilled": 21.89,
+     "far_random": 0.0,
+     "frr": 10.82
+    },
+    {
+     "threshold": 0.49,
+     "far_skilled": 21.29,
+     "far_random": 0.0,
+     "frr": 11.15
+    },
+    {
+     "threshold": 0.5,
+     "far_skilled": 20.7,
+     "far_random": 0.0,
+     "frr": 11.38
+    },
+    {
+     "threshold": 0.51,
+     "far_skilled": 20.03,
+     "far_random": 0.0,
+     "frr": 11.58
+    },
+    {
+     "threshold": 0.52,
+     "far_skilled": 19.45,
+     "far_random": 0.0,
+     "frr": 11.75
+    },
+    {
+     "threshold": 0.53,
+     "far_skilled": 18.77,
+     "far_random": 0.0,
+     "frr": 11.95
+    },
+    {
+     "threshold": 0.54,
+     "far_skilled": 18.12,
+     "far_random": 0.0,
+     "frr": 12.28
+    },
+    {
+     "threshold": 0.55,
+     "far_skilled": 17.68,
+     "far_random": 0.0,
+     "frr": 12.65
+    },
+    {
+     "threshold": 0.56,
+     "far_skilled": 17.06,
+     "far_random": 0.0,
+     "frr": 13.08
+    },
+    {
+     "threshold": 0.57,
+     "far_skilled": 16.57,
+     "far_random": 0.0,
+     "frr": 13.38
+    },
+    {
+     "threshold": 0.58,
+     "far_skilled": 16.11,
+     "far_random": 0.0,
+     "frr": 13.85
+    },
+    {
+     "threshold": 0.59,
+     "far_skilled": 15.5,
+     "far_random": 0.0,
+     "frr": 14.28
+    },
+    {
+     "threshold": 0.6,
+     "far_skilled": 14.94,
+     "far_random": 0.0,
+     "frr": 14.72
+    },
+    {
+     "threshold": 0.61,
+     "far_skilled": 14.52,
+     "far_random": 0.0,
+     "frr": 15.35
+    },
+    {
+     "threshold": 0.62,
+     "far_skilled": 14.04,
+     "far_random": 0.0,
+     "frr": 15.87
+    },
+    {
+     "threshold": 0.63,
+     "far_skilled": 13.58,
+     "far_random": 0.0,
+     "frr": 16.25
+    },
+    {
+     "threshold": 0.64,
+     "far_skilled": 13.21,
+     "far_random": 0.0,
+     "frr": 16.62
+    },
+    {
+     "threshold": 0.65,
+     "far_skilled": 12.74,
+     "far_random": 0.0,
+     "frr": 17.0
+    },
+    {
+     "threshold": 0.66,
+     "far_skilled": 12.31,
+     "far_random": 0.0,
+     "frr": 17.53
+    },
+    {
+     "threshold": 0.67,
+     "far_skilled": 11.89,
+     "far_random": 0.0,
+     "frr": 18.03
+    },
+    {
+     "threshold": 0.68,
+     "far_skilled": 11.58,
+     "far_random": 0.0,
+     "frr": 18.55
+    },
+    {
+     "threshold": 0.69,
+     "far_skilled": 11.07,
+     "far_random": 0.0,
+     "frr": 18.97
+    },
+    {
+     "threshold": 0.7,
+     "far_skilled": 10.61,
+     "far_random": 0.0,
+     "frr": 19.45
+    },
+    {
+     "threshold": 0.71,
+     "far_skilled": 10.08,
+     "far_random": 0.0,
+     "frr": 20.2
+    },
+    {
+     "threshold": 0.72,
+     "far_skilled": 9.61,
+     "far_random": 0.0,
+     "frr": 20.65
+    },
+    {
+     "threshold": 0.73,
+     "far_skilled": 9.22,
+     "far_random": 0.0,
+     "frr": 21.2
+    },
+    {
+     "threshold": 0.74,
+     "far_skilled": 8.75,
+     "far_random": 0.0,
+     "frr": 21.83
+    },
+    {
+     "threshold": 0.75,
+     "far_skilled": 8.29,
+     "far_random": 0.0,
+     "frr": 22.52
+    },
+    {
+     "threshold": 0.76,
+     "far_skilled": 7.86,
+     "far_random": 0.0,
+     "frr": 23.02
+    },
+    {
+     "threshold": 0.77,
+     "far_skilled": 7.41,
+     "far_random": 0.0,
+     "frr": 23.75
+    },
+    {
+     "threshold": 0.78,
+     "far_skilled": 7.09,
+     "far_random": 0.0,
+     "frr": 24.45
+    },
+    {
+     "threshold": 0.79,
+     "far_skilled": 6.73,
+     "far_random": 0.0,
+     "frr": 25.0
+    },
+    {
+     "threshold": 0.8,
+     "far_skilled": 6.33,
+     "far_random": 0.0,
+     "frr": 25.72
+    },
+    {
+     "threshold": 0.81,
+     "far_skilled": 5.97,
+     "far_random": 0.0,
+     "frr": 26.75
+    },
+    {
+     "threshold": 0.82,
+     "far_skilled": 5.56,
+     "far_random": 0.0,
+     "frr": 27.52
+    },
+    {
+     "threshold": 0.83,
+     "far_skilled": 5.27,
+     "far_random": 0.0,
+     "frr": 28.65
+    },
+    {
+     "threshold": 0.84,
+     "far_skilled": 4.94,
+     "far_random": 0.0,
+     "frr": 29.9
+    },
+    {
+     "threshold": 0.85,
+     "far_skilled": 4.49,
+     "far_random": 0.0,
+     "frr": 31.17
+    },
+    {
+     "threshold": 0.86,
+     "far_skilled": 4.05,
+     "far_random": 0.0,
+     "frr": 32.1
+    },
+    {
+     "threshold": 0.87,
+     "far_skilled": 3.64,
+     "far_random": 0.0,
+     "frr": 33.3
+    },
+    {
+     "threshold": 0.88,
+     "far_skilled": 3.31,
+     "far_random": 0.0,
+     "frr": 34.5
+    },
+    {
+     "threshold": 0.89,
+     "far_skilled": 2.86,
+     "far_random": 0.0,
+     "frr": 35.92
+    },
+    {
+     "threshold": 0.9,
+     "far_skilled": 2.41,
+     "far_random": 0.0,
+     "frr": 37.78
+    },
+    {
+     "threshold": 0.91,
+     "far_skilled": 1.95,
+     "far_random": 0.0,
+     "frr": 39.9
+    },
+    {
+     "threshold": 0.92,
+     "far_skilled": 1.55,
+     "far_random": 0.0,
+     "frr": 42.3
+    },
+    {
+     "threshold": 0.93,
+     "far_skilled": 1.21,
+     "far_random": 0.0,
+     "frr": 44.55
+    },
+    {
+     "threshold": 0.94,
+     "far_skilled": 0.9,
+     "far_random": 0.0,
+     "frr": 47.4
+    },
+    {
+     "threshold": 0.95,
+     "far_skilled": 0.6,
+     "far_random": 0.0,
+     "frr": 50.57
+    },
+    {
+     "threshold": 0.96,
+     "far_skilled": 0.5,
+     "far_random": 0.0,
+     "frr": 55.62
+    },
+    {
+     "threshold": 0.97,
+     "far_skilled": 0.34,
+     "far_random": 0.0,
+     "frr": 61.53
+    },
+    {
+     "threshold": 0.98,
+     "far_skilled": 0.21,
+     "far_random": 0.0,
+     "frr": 69.1
+    },
+    {
+     "threshold": 0.99,
+     "far_skilled": 0.15,
+     "far_random": 0.0,
+     "frr": 82.93
+    },
+    {
+     "threshold": 1.0,
+     "far_skilled": 0.0,
+     "far_random": 0.0,
+     "frr": 100.0
+    }
+   ]
+  }
+ }
+}

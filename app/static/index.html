@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xác thực chữ ký tay trực tuyến</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--ink:#1b2a4a;--text:#1f2933;--muted:#566272;--line:#d9dfe6;--bg:#eef1f4;--paper:#fffefb;--accent:#23408e;--ok:#0b7a5b;--ok-bg:#e0f4ec;--no:#b3261e;--no-bg:#fbe9e7}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);background:var(--bg)}
+  main{max-width:1080px;margin:0 auto;padding:24px 20px 56px}
+  header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:20px}
+  h1{font-size:22px;margin:0}
+  h2{font-size:16px;margin:0 0 8px}
+  p{margin:0}
+  .muted{color:var(--muted);font-size:14px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+  .seg button{border:0;border-radius:0;background:none;color:var(--text)}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+  button,select,input[type=text]{font:inherit;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+  button{cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.link{border:0;background:none;color:var(--accent);padding:8px 4px;text-decoration:underline}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  :focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row.top{margin-bottom:12px}
+  .row label{display:flex;gap:8px;align-items:center}
+  .pad{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:10px;height:340px;margin-bottom:12px}
+  .pad::after{content:"";position:absolute;left:8%;right:8%;bottom:26%;border-bottom:1px solid #c3ccd6;pointer-events:none}
+  .pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:10px}
+  .pad .hint{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:var(--muted);pointer-events:none}
+  aside{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+  aside>*+*{margin-top:14px}
+  .verdict{border-radius:8px;padding:12px 14px;font-size:20px;font-weight:700;background:var(--bg);color:var(--muted)}
+  .verdict.ok{background:var(--ok-bg);color:var(--ok)} .verdict.no{background:var(--no-bg);color:var(--no)}
+  .verdict small{display:block;font-size:14px;font-weight:400;color:var(--text)}
+  .scale{position:relative;height:14px;margin:0 8px;border-radius:4px;background:var(--bg)}
+  .scale i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--ink)}
+  input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--accent);min-height:28px}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  th,td{text-align:right;padding:6px 0;border-bottom:1px solid var(--line)} th:first-child,td:first-child{text-align:left}
+  th{font-weight:600;color:var(--muted)} tr.cur td{font-weight:700}
+  .thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+  .thumb{position:relative;height:84px;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+  .thumb.empty{border-style:dashed;background:none;display:grid;place-items:center;color:var(--muted)}
+  .thumb canvas{width:100%;height:100%;display:block}
+  #msg{min-height:24px;margin-top:12px} #msg.err{color:var(--no)}
+  @media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}.pad{height:260px}.thumb{height:56px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Xác thực chữ ký tay trực tuyến</h1>
+    <div class="seg" id="tabs">
+      <button data-tab="enroll" aria-pressed="false">Đăng ký</button>
+      <button data-tab="verify" aria-pressed="true">Xác thực</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section>
+      <div class="row top" id="enrollBar" hidden>
+        <label>Tên <input type="text" id="name" maxlength="60" autocomplete="off"></label>
+        <span class="muted" id="progress"></span>
+      </div>
+      <div class="row top" id="verifyBar">
+        <label>Người được khai báo <select id="user"></select></label>
+        <button class="link" id="showSamples">Hiện mẫu</button>
+        <button class="link" id="del">Xóa người này</button>
+      </div>
+
+      <div class="pad"><canvas id="pad" aria-label="Khung ký"></canvas><div class="hint" id="hint">Ký vào đây</div></div>
+      <div class="row">
+        <button class="primary" id="go"></button>
+        <button id="clear">Ký lại</button>
+      </div>
+      <p id="msg" role="status"></p>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+
+    <aside id="enrollSide" hidden>
+      <h2>Đăng ký 5 chữ ký</h2>
+      <p>Ký 5 lần theo cách ký tự nhiên, cùng thiết bị sẽ dùng khi xác thực.</p>
+      <p class="muted">Bấm vào một mẫu để bỏ và ký lại mẫu đó.</p>
+    </aside>
+
+    <aside id="verifySide">
+      <div class="seg" id="methods">
+        <button data-m="dtw" aria-pressed="false">DTW</button>
+        <button data-m="hmm" aria-pressed="false">HMM</button>
+        <button data-m="fusion" aria-pressed="true">Ghép</button>
+      </div>
+      <div class="verdict" id="verdict" role="status">Chưa có kết quả</div>
+      <div>
+        <div class="scale" aria-hidden="true"><i id="bar" style="width:0"></i></div>
+        <input type="range" id="thr" min="0" max="1" step="0.01" aria-label="Ngưỡng chấp nhận">
+        <div class="row" style="justify-content:space-between"><span>Ngưỡng <b id="thrVal"></b></span>
+          <span><button class="link" id="saveThr">Lưu</button> <button class="link" id="resetThr">Mặc định</button></span></div>
+      </div>
+      <p class="muted" id="rates"></p>
+      <table>
+        <thead><tr><th>Phương pháp</th><th>Điểm</th><th>Ngưỡng</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+    </aside>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = {dtw: "DTW", hmm: "HMM", fusion: "Ghép DTW + HMM"};
+let cfg, users = [], tab = "verify", method = "fusion", result = null, busy = false;
+let thresholds = {};                 // ngưỡng đang dùng cho từng phương pháp
+let taken = [];                      // các chữ ký đăng ký đã ký
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} :
+    {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = new Error(typeof d.detail === "string" ? d.detail : "Dữ liệu gửi lên không hợp lệ");
+    e.status = r.status;
+    throw e;
+  }
+  return d;
+}
+function say(text = "", err = false) { $("msg").textContent = text; $("msg").className = err ? "err" : ""; }
+
+// ---- Vẽ -------------------------------------------------------------------
+function fit(cv) {
+  const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+  const c = cv.getContext("2d");
+  c.setTransform(d, 0, 0, d, 0, 0);
+  c.lineCap = c.lineJoin = "round"; c.strokeStyle = c.fillStyle = "#1b2a4a";
+  return c;
+}
+function drawStroke(c, s, w) {
+  c.lineWidth = w; c.beginPath(); c.moveTo(s[0][0], s[0][1]);
+  for (const p of s) c.lineTo(p[0], p[1]);
+  c.stroke();
+}
+function thumb(strokes) {
+  const cv = document.createElement("canvas");
+  requestAnimationFrame(() => {
+    const c = fit(cv), pts = strokes.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const min = a => a.reduce((m, v) => Math.min(m, v), Infinity), max = a => a.reduce((m, v) => Math.max(m, v), -Infinity);
+    const x0 = min(xs), y0 = min(ys), w = max(xs) - x0 || 1, h = max(ys) - y0 || 1;
+    const k = Math.min((cv.clientWidth - 14) / w, (cv.clientHeight - 14) / h);
+    const ox = (cv.clientWidth - w * k) / 2, oy = (cv.clientHeight - h * k) / 2;
+    for (const s of strokes) if (s.length) drawStroke(c, s.map(p => [ox + (p[0] - x0) * k, oy + (p[1] - y0) * k]), 1.4);
+  });
+  return cv;
+}
+
+// ---- Khung ký (Pointer Events) ---------------------------------------------
+let strokes = [], active = null, ctx;
+const pad = $("pad");
+const point = e => {
+  const r = pad.getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top, e.timeStamp, e.pressure];
+};
+function redraw() { ctx = fit(pad); strokes.forEach(s => drawStroke(ctx, s, 2.4)); }
+function clearPad() { strokes = []; active = null; redraw(); refresh(); }
+pad.addEventListener("pointerdown", e => {
+  if (active !== null || e.button !== 0 || busy) return;
+  e.preventDefault();
+  if (tab === "verify" && result) { strokes = []; redraw(); setResult(null); }
+  active = e.pointerId;
+  pad.setPointerCapture(active);
+  strokes.push([point(e)]);
+  say(); refresh();
+});
+pad.addEventListener("pointermove", e => {
+  if (e.pointerId !== active) return;
+  const s = strokes[strokes.length - 1], from = s.length - 1;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  for (const ev of evs.length ? evs : [e]) s.push(point(ev));
+  drawStroke(ctx, s.slice(from), 2.4);
+});
+for (const t of ["pointerup", "pointercancel"]) pad.addEventListener(t, e => {
+  if (e.pointerId !== active) return;
+  if (t === "pointerup") strokes[strokes.length - 1].push(point(e));
+  active = null;
+});
+addEventListener("resize", redraw);
+
+// ---- Giao diện --------------------------------------------------------------
+const claimed = () => users.find(u => u.user === $("user").value);
+const ratesAt = t => cfg.methods[method].curve[Math.round(t * 100)];
+const fmt = v => v.toFixed(2);
+
+function refresh() {
+  const en = tab === "enroll";
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.tab === tab);
+  for (const b of $("methods").children) b.setAttribute("aria-pressed", b.dataset.m === method);
+  $("enrollBar").hidden = $("enrollSide").hidden = !en;
+  $("verifyBar").hidden = $("verifySide").hidden = en;
+  $("hint").hidden = strokes.length > 0;
+  $("showSamples").disabled = $("del").disabled = !claimed();
+  $("saveThr").disabled = $("resetThr").disabled = !claimed();
+  if (en) {
+    const full = taken.length === cfg.n_enroll;
+    $("progress").textContent = `${taken.length} / ${cfg.n_enroll} chữ ký`;
+    $("go").textContent = busy ? "Đang đăng ký…" : full ? "Đăng ký" : "Thêm chữ ký";
+    $("go").disabled = busy || (full ? !$("name").value.trim() : !strokes.length);
+  } else {
+    $("go").textContent = busy ? "Đang so khớp…" : "Xác thực";
+    $("go").disabled = busy || !strokes.length || !claimed() || !!result;
+  }
+  $("clear").disabled = busy || !strokes.length;
+  drawResult();
+}
+function drawResult() {
+  const t = thresholds[method], v = $("verdict");
+  $("thr").value = t; $("thrVal").textContent = fmt(t);
+  const r = ratesAt(t);
+  $("rates").textContent = `Tại ngưỡng này trên SVC2004: nhận nhầm chữ ký tập giả ${r.far_skilled}%, `
+    + `nhận nhầm người khác ${r.far_random}%, từ chối nhầm chữ ký thật ${r.frr}%.`;
+  v.className = "verdict"; v.textContent = "Chưa có kết quả";
+  $("bar").style.width = "0";
+  if (result) {
+    const s = result.scores[method], ok = s >= t, sm = document.createElement("small");
+    v.classList.add(ok ? "ok" : "no");
+    v.textContent = ok ? "Chấp nhận" : "Từ chối";
+    sm.textContent = `Điểm ${s.toFixed(3)} ${ok ? "≥" : "<"} ngưỡng ${t.toFixed(3)}`;
+    v.append(sm);
+    $("bar").style.width = 100 * s + "%";
+  }
+  $("scores").replaceChildren(...Object.keys(NAMES).map(m => {
+    const tr = document.createElement("tr");
+    if (m === method) tr.className = "cur";
+    for (const x of [NAMES[m], result ? result.scores[m].toFixed(3) : "–", thresholds[m].toFixed(3)])
+      tr.insertCell().textContent = x;
+    return tr;
+  }));
+}
+function setResult(r) { result = r; refresh(); }
+function loadThresholds() {
+  const own = claimed()?.thresholds || {};
+  thresholds = Object.fromEntries(Object.keys(NAMES).map(m => [m, own[m] ?? cfg.methods[m].threshold]));
+}
+function drawThumbs() {
+  $("thumbs").replaceChildren();
+  if (tab !== "enroll") return;
+  for (let i = 0; i < cfg.n_enroll; i++) {
+    const b = document.createElement("button");
+    b.className = "thumb" + (taken[i] ? "" : " empty");
+    if (taken[i]) {
+      b.append(thumb(taken[i])); b.setAttribute("aria-label", `Bỏ mẫu ${i + 1}`);
+      b.onclick = () => { if (!busy) { taken.splice(i, 1); drawThumbs(); refresh(); } };
+    } else { b.textContent = i + 1; b.disabled = true; }
+    $("thumbs").append(b);
+  }
+}
+async function loadUsers(pick) {
+  users = await api("/users");
+  const cur = pick ?? $("user").value;
+  $("user").replaceChildren(...(users.length ? users.map(u => new Option(u.user, u.user)) : [new Option("Chưa có ai đăng ký", "")]));
+  if (users.some(u => u.user === cur)) $("user").value = cur;
+  loadThresholds();
+}
+function show(t) { tab = t; result = null; say(); clearPad(); drawThumbs(); }
+
+async function run(fn) {
+  busy = true; say(); refresh();
+  try { await fn(); } catch (e) { say(e.message, true); }
+  busy = false; refresh();
+}
+async function sendEnroll(overwrite) {
+  const user = $("name").value.trim();
+  try {
+    const r = await api("/enroll", {user, signatures: taken, overwrite});
+    await loadUsers(r.user);
+    taken = []; $("name").value = "";
+    show("verify"); say(`Đã đăng ký ${r.user}. Ký thử để xác thực.`);
+  } catch (e) {
+    if (e.status !== 409 || overwrite) throw e;
+    if (confirm(`${e.message}. Thay bằng 5 chữ ký mới?`)) await sendEnroll(true);
+  }
+}
+$("go").onclick = () => {
+  if (tab === "verify") return run(async () => {
+    result = await api("/verify", {user: $("user").value, signature: strokes, method, threshold: thresholds[method]});
+  });
+  if (taken.length < cfg.n_enroll) { taken.push(strokes); clearPad(); drawThumbs(); return; }
+  run(() => sendEnroll(false));
+};
+$("clear").onclick = () => { result = null; say(); clearPad(); };
+$("name").oninput = refresh;
+$("user").onchange = () => { loadThresholds(); $("thumbs").replaceChildren(); result = null; clearPad(); };
+$("tabs").onclick = e => { if (e.target.dataset.tab && !busy) show(e.target.dataset.tab); };
+$("methods").onclick = e => { if (e.target.dataset.m) { method = e.target.dataset.m; refresh(); } };
+$("thr").oninput = e => { thresholds[method] = +e.target.value; drawResult(); };
+const saveThr = value => run(async () => {
+  await api("/threshold", {user: $("user").value, method, threshold: value});
+  await loadUsers();
+  say(value === null ? "Đã về ngưỡng mặc định." : `Đã lưu ngưỡng ${NAMES[method]} cho ${$("user").value}.`);
+});
+$("saveThr").onclick = () => saveThr(thresholds[method]);
+$("resetThr").onclick = () => saveThr(null);
+$("showSamples").onclick = () => run(async () => {
+  if ($("thumbs").children.length) return $("thumbs").replaceChildren();
+  const d = await api("/samples", {user: $("user").value});
+  $("thumbs").replaceChildren(...d.signatures.map(s => {
+    const el = document.createElement("div"); el.className = "thumb"; el.append(thumb(s)); return el;
+  }));
+});
+$("del").onclick = () => {
+  const user = $("user").value;
+  if (confirm(`Xóa vĩnh viễn mẫu chữ ký của ${user}?`)) run(async () => {
+    await api("/delete", {user}); await loadUsers(); $("thumbs").replaceChildren(); result = null; say(`Đã xóa ${user}.`);
+  });
+};
+
+(async () => {
+  try {
+    cfg = await api("/config");
+    await loadUsers();
+    show(users.length ? "verify" : "enroll");
+  } catch (e) { say("Không tải được cấu hình từ máy chủ: " + e.message, true); }
+})();
+</script>
+</body>
+</html>

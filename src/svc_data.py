@@ -1,8 +1,8 @@
-"""T1 (bản tối thiểu) – Đọc dữ liệu SVC2004 Task 1 / Task 2.
+"""T1 – Đọc và tiền xử lý dữ liệu SVC2004 Task 1 / Task 2.
 
-Bản này do Lương viết để chạy được T2, T5, T6. **Lợi phụ trách T1**: tiền xử lý đầy đủ
-(trừ tâm, xoay, lọc...) và hàm thời gian (T3) sẽ được Lợi bổ sung, giữ nguyên giao diện
-``load_svc()`` và ``SvcSignature`` để code của Lương không phải sửa.
+Giao diện ``load_svc()`` và ``SvcSignature`` giữ nguyên so với bản tối thiểu.
+Tiền xử lý dùng chung: ``align()`` trừ tâm khối rồi xoay theo góc tiếp tuyến trung bình
+(Handbook ch.10). Điểm nhấc bút (button = 0) được giữ mặc định; ``without_penup()`` bỏ chúng.
 
 Định dạng file (bài SVC2004, mục 3.3): ``UxSy.TXT``, x = người (1–40), y = chữ ký
 (1–20 thật, 21–40 giả skilled). Dòng đầu là số điểm; mỗi dòng sau:
@@ -50,6 +50,17 @@ class SvcSignature:
 
     def channel(self, name: str) -> np.ndarray:
         return self.data[:, COL[name]]
+
+    def without_penup(self) -> "SvcSignature":
+        """Bỏ các điểm button = 0; giữ nguyên nếu không còn điểm chạm."""
+        mask = self.channel("button") > 0
+        if not mask.any() or bool(mask.all()):
+            return self
+        return SvcSignature(self.user, self.index, self.data[mask])
+
+    def aligned_xy(self) -> tuple[np.ndarray, np.ndarray]:
+        """Tọa độ đã trừ tâm khối và xoay theo góc tiếp tuyến trung bình."""
+        return align(self.channel("x"), self.channel("y"))
 
     def __len__(self) -> int:
         return len(self.data)
@@ -99,3 +110,18 @@ def load_svc(task: int, root: str | Path | None = None) -> Signatures:
 
 def users_of(sigs: Signatures) -> list[int]:
     return sorted({u for u, _ in sigs})
+
+
+def align(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Trừ tâm khối rồi xoay sao cho góc tiếp tuyến trung bình bằng 0."""
+    x = np.asarray(x, dtype=np.float64) - np.mean(x)
+    y = np.asarray(y, dtype=np.float64) - np.mean(y)
+    dx, dy = np.diff(x), np.diff(y)
+    step = np.hypot(dx, dy)
+    moving = step > 0
+    if moving.any():
+        ang = np.arctan2(np.sin(np.arctan2(dy[moving], dx[moving])).mean(),
+                         np.cos(np.arctan2(dy[moving], dx[moving])).mean())
+        c, s = np.cos(-ang), np.sin(-ang)
+        x, y = c * x - s * y, s * x + c * y
+    return x, y
