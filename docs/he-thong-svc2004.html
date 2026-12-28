@@ -93,7 +93,6 @@
   <a class="sub" href="#code-global">7.5 global_features.py</a>
   <a class="sub" href="#code-fusion">7.6 fusion.py</a>
   <a class="sub" href="#code-run">7.7 run_svc_experiments.py &amp; Kaggle</a>
-  <a class="sub" href="#code-old">7.8 File của hướng cũ</a>
   <a href="#chay">8. Cách chạy</a>
   <a href="#tien-do">9. Tiến độ &amp; việc còn lại</a>
   <a href="#hoi-dap">10. Hỏi đáp</a>
@@ -269,7 +268,7 @@
 <h3 id="dtw">5.1 DTW <span class="tag t-a">Lợi</span> <span class="tag t-wait">đang chuyển sang SVC2004</span></h3>
 <p><b>Ý tưởng:</b> hai lần ký của cùng một người có hình dạng giống nhau nhưng tốc độ từng đoạn khác nhau. Dynamic Time Warping tìm cách "kéo giãn / co" trục thời gian để hai chuỗi khớp nhau nhất, rồi lấy tổng khoảng cách sau khi căn làm độ khác nhau.</p>
 <p><b>Cách đội 6 (thắng SVC2004) dùng</b> [3]: so chữ ký kiểm tra với từng chữ ký tham chiếu bằng DTW; lấy khoảng cách tới mẫu gần nhất, xa nhất và mẫu đại diện, chia cho các giá trị trung bình tương ứng trong tập tham chiếu (để mỗi người có thang riêng) → vector 3 chiều → bộ phân lớp tuyến tính → điểm.</p>
-<p class="ref">Handbook mục 10.2.4 (so khớp cục bộ). Code DTW lõi đã có trong <code>src/dtw_baseline.py</code> (hướng cũ); Lợi viết lại theo giao diện <code>Verifier</code> (hướng dẫn: <code>docs/huong-dan-code-svc2004.md</code> mục 2.2).</p>
+<p class="ref">Handbook mục 10.2.4 (so khớp cục bộ). Code DTW lõi nằm trong <code>src/dtw_baseline.py</code>; Lợi viết tiếp theo giao diện <code>Verifier</code> (hướng dẫn: <code>docs/huong-dan-code-svc2004.md</code> mục 2.2).</p>
 
 <h3 id="hmm">5.2 HMM <span class="tag t-b">Lương</span> <span class="tag t-done">xong</span></h3>
 <p class="ref">Handbook mục 10.4 "Function-Based Approach"; mục 10.2.4 (so khớp vùng).</p>
@@ -353,7 +352,7 @@
   <tr><td><code>src/svc_data.py</code></td><td>T1</td><td><span class="tag t-b">Lương</span> → <span class="tag t-a">Lợi</span></td><td>Đọc file <code>UxSy.TXT</code> thành đối tượng <code>SvcSignature</code>. Bản tối thiểu, Lợi hoàn thiện.</td></tr>
   <tr><td><code>src/time_functions.py</code></td><td>T3</td><td><span class="tag t-a">Lợi</span></td><td>Hàm thời gian; HMM dùng hàm <code>deriv()</code> (đạo hàm hồi quy) từ đây.</td></tr>
   <tr><td><code>src/dtw_baseline.py</code></td><td>T4</td><td><span class="tag t-a">Lợi</span></td><td>DTW lõi (<code>dtw_distance</code>, <code>dtw_batch</code>...), đang chuyển sang SVC2004.</td></tr>
-  <tr><td><code>src/evaluation.py</code></td><td>T2</td><td>chung</td><td>Tính FAR, FRR, EER, DET (dùng chung từ hướng cũ).</td></tr>
+  <tr><td><code>src/evaluation.py</code></td><td>T2</td><td>chung</td><td>Tính FAR, FRR, EER, DET.</td></tr>
   <tr><td><code>src/svc_protocol.py</code></td><td>T2</td><td><span class="tag t-b">Lương</span></td><td>Lượt thử SVC2004, chạy hệ thống, tính EER theo (người, lượt), cross-validation.</td></tr>
   <tr><td><code>src/hmm_system.py</code></td><td>T5</td><td><span class="tag t-b">Lương</span></td><td>Hàm thời gian theo Handbook + <code>HMMVerifier</code>.</td></tr>
   <tr><td><code>src/global_features.py</code></td><td>T6</td><td><span class="tag t-b">Lương</span></td><td>61 đặc trưng toàn cục, xếp hạng, <code>GlobalParzenVerifier</code>.</td></tr>
@@ -497,9 +496,6 @@ SVC2004_DEV = {1: {<span class="s">"106 (đội 6, DTW)"</span>: (5.50, 7.73, 3.
     save_table(<span class="s">"&lt;system&gt;_task&lt;t&gt;_scores.npz"</span>);  ghi <span class="s">"_cv.json"</span>;  thêm dòng summary.csv</code></pre>
 <p class="codecap">In ra bảng so sánh với SVC2004 và ghi <code>comparison_*.md</code>. <code>--quick</code> chạy 3 lượt / người với lưới nhỏ để thử nhanh. Notebook <code>kaggle/svc2004_kaggle.ipynb</code> chỉ gọi lệnh này trên Kaggle, rồi vẽ đồ thị so sánh và đóng gói kết quả kèm link tải.</p>
 
-<h3 id="code-old">7.8 File của hướng cũ (MOBISIG + Siamese RNN)</h3>
-<p><code>src/data.py</code> (đọc MOBISIG), <code>src/model.py</code>, <code>src/pairs.py</code>, <code>src/train.py</code> (Siamese RNN), <code>kaggle/train_kaggle.ipynb</code>: giữ lại cho task mở rộng T9 (học trên MOBISIG rồi chấm trên SVC2004), không dùng trong hệ thống chính.</p>
-
 <!-- ===================================================================== -->
 <h2 id="chay">8. Cách chạy</h2>
 <pre><code><span class="c"># cài thư viện (có scikit-learn, hmmlearn)</span>
@@ -534,16 +530,16 @@ python -m pytest tests/test_svc_protocol.py tests/test_fusion.py</code></pre>
   <tr><td>T6</td><td>Đặc trưng toàn cục</td><td><span class="tag t-b">Lương</span></td><td><span class="tag t-done">xong</span></td></tr>
   <tr><td>T7</td><td>Ghép điểm</td><td><span class="tag t-c">Cả hai</span></td><td><span class="tag t-wait">code xong, chờ DTW</span></td></tr>
   <tr><td>T8</td><td>Thí nghiệm &amp; so sánh</td><td><span class="tag t-c">Cả hai</span></td><td>xong HMM, toàn cục; còn DTW, ghép DTW</td></tr>
-  <tr><td>T9</td><td>Mở rộng: Siamese RNN trên SVC2004</td><td><span class="tag t-b">Lương</span></td><td>không bắt buộc</td></tr>
-  <tr><td>T10</td><td>Đóng gói + demo web</td><td><span class="tag t-c">Cả hai</span></td><td>chưa (Lợi backend, Lương frontend)</td></tr>
+  <tr><td>T9</td><td>Mở rộng: DTW + cập nhật mẫu</td><td><span class="tag t-b">Lương</span></td><td>không bắt buộc</td></tr>
+  <tr><td>T10</td><td>Đóng gói + demo web</td><td><span class="tag t-c">Cả hai</span></td><td>xong: <code>app/</code>, <code>src/demo_system.py</code></td></tr>
   <tr><td>T11</td><td>Báo cáo</td><td><span class="tag t-c">Cả hai</span></td><td>chưa</td></tr>
   <tr><td>T12</td><td>Slide</td><td><span class="tag t-c">Cả hai</span></td><td>chưa</td></tr>
 </table>
 
 <!-- ===================================================================== -->
 <h2 id="hoi-dap">10. Hỏi đáp</h2>
-<details><summary>Vì sao không dùng deep learning (Siamese RNN) nữa?</summary>
-<p>Trên MOBISIG, Siamese RNN chỉ có 50 người để học và bị học thuộc sau vài epoch (EER skilled 25–38%). SVC2004 còn ít hơn (40 người). Các phương pháp cổ điển (DTW, HMM) cần ít dữ liệu hơn nhiều và chính là phương pháp các đội SVC2004 dùng, nên so sánh được trực tiếp. Deep learning để ở phần hướng phát triển (T9, hoặc khi có bộ dữ liệu lớn như DeepSignDB).</p></details>
+<details><summary>Vì sao dùng DTW, HMM và đặc trưng toàn cục?</summary>
+<p>SVC2004 chỉ có 40 người public. Các phương pháp cổ điển (DTW, HMM) cần ít dữ liệu hơn nhiều và chính là phương pháp các đội SVC2004 dùng, nên so sánh được trực tiếp. Deep learning để ở phần hướng phát triển khi có bộ dữ liệu lớn như DeepSignDB.</p></details>
 <details><summary>So với các đội SVC2004 có công bằng không?</summary>
 <p>Cùng 40 người, cùng giao thức, cùng cách tính EER, và tham số chọn bằng CV nên không "chỉnh trên tập test". Khác biệt cần ghi trong báo cáo: các đội nộp chương trình mù (chưa thấy kết quả), còn nhóm chạy sau và đã thấy dữ liệu, nên chỉ là "tương đương giao thức".</p></details>
 <details><summary>Vì sao EER "ngưỡng chung" cao hơn nhiều?</summary>

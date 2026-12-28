@@ -16,16 +16,14 @@ giả đã nộp vào cuộc thi.
 
 ## 1. Vì sao chọn SVC2004
 
-| Tiêu chí | SVC2004 | MOBISIG + Tolosana 2018 (hướng cũ) |
-|---|---|---|
-| Tải dữ liệu | Có sẵn công khai cho nghiên cứu, đã có trong `dataset/Task1`, `dataset/Task2` | Có sẵn |
-| Giao thức đánh giá | Cố định, do ban tổ chức đặt ra, mọi đội dùng chung | Phải tự chế lại cho MOBISIG |
-| Số liệu để so | **Có bảng EER của từng đội trên đúng 40 người public** | Bài gốc chạy trên BiosecurID (không public), không có số trên MOBISIG |
-| Phương pháp tham chiếu | DTW (đội thắng), HMM (Fierrez, mô tả trong Handbook ch.10) | Siamese RNN cần nhiều người để học |
+| Tiêu chí | SVC2004 |
+|---|---|
+| Tải dữ liệu | Có sẵn công khai cho nghiên cứu, đã có trong `dataset/Task1`, `dataset/Task2` |
+| Giao thức đánh giá | Cố định, do ban tổ chức đặt ra, mọi đội dùng chung |
+| Số liệu để so | **Có bảng EER của từng đội trên đúng 40 người public** |
+| Phương pháp tham chiếu | DTW (đội thắng), HMM (Fierrez, mô tả trong Handbook ch.10) |
 
-Kết quả Siamese RNN trên MOBISIG (19/12/2026, dropout 0.2) cho thấy vấn đề: EER skilled trên
-tập eval khoảng 25–38%, epoch tốt nhất thường là 2–10, train loss gần 0. Mô hình học thuộc
-50 người train. Với SVC2004 chỉ có 40 người, các phương pháp cổ điển (DTW, HMM, đặc trưng toàn
+Với SVC2004 chỉ có 40 người, các phương pháp cổ điển (DTW, HMM, đặc trưng toàn
 cục) là hướng chính. Đây cũng là những phương pháp mà các đội SVC2004 dùng, nên so sánh được
 trực tiếp.
 
@@ -165,23 +163,142 @@ Tập này không công bố, nên đồ án **không** so trực tiếp với c
 - DTW (đội 6) mạnh nhất với skilled. HMM (đội 19) mạnh nhất với random: hai phương pháp bù nhau,
   nên ghép điểm (fusion) đáng thử, như Handbook ch.10 đã làm.
 
-## 6. Kế hoạch so sánh của đồ án
+## 6. Kết quả so sánh của đồ án
 
-**Mục tiêu:** chạy các hệ thống theo đúng giao thức mục 3 trên Task 1 và Task 2, rồi điền vào bảng:
+Cập nhật 28/12/2026 từ lần chạy đầy đủ trên Kaggle (`results/svc2004_20261226_1606_svc2004/`,
+`QUICK = False`, 40 người × 10 lượt). Mục 6.1–6.4 là bản gốc; bản cải tiến ngày 28/12 ở mục 6.5. Siêu tham số chọn bằng **CV 4 fold theo người**, tiêu chí
+EER skilled. EER tính theo từng (người, lượt), ngưỡng riêng a posteriori, giống cách đọc bảng
+mục 5.1. File lượt thử `svc2004_trials.json` seed 2004 dùng chung cho mọi hệ thống.
 
-| Hệ thống | T1 skilled TB / SD / Max | T1 random | T2 skilled | T2 random | So với |
+### 6.1 Bảng kết quả (EER %)
+
+Ô skilled / random ghi **TB / SD / Max**. Cột so sánh là số công bố trên cùng 40 người public.
+
+| Hệ thống | T1 skilled | T1 random | T2 skilled | T2 random | So với |
 |---|---|---|---|---|---|
-| DTW (kiểu đội 6) | | | | | 106 / 206 |
-| HMM (theo Handbook ch.10) | | | | | 119x / 219x |
-| Đặc trưng toàn cục + Parzen | | | | | (Handbook) |
-| Ghép DTW + HMM (+ toàn cục) | | | | | đội tốt nhất |
+| DTW (nhóm, CV) | **10.61 / 14.69 / 90.00** | **0.02 / 0.38 / 7.50** | **7.26 / 9.01 / 40.00** | **0.22 / 1.38 / 10.00** | 106: 5.50 / 3.65 · 206: 6.96 / 3.47 |
+| HMM (nhóm, CV) | 14.28 / 19.35 / 92.50 | 0.86 / 3.16 / 30.00 | 8.96 / 10.12 / 60.00 | 0.56 / 2.20 / 10.00 | 119b: 11.99 / 2.88 · 219b: 6.90 / 3.02 |
+| Đặc trưng toàn cục + Parzen | 19.06 / 16.83 / 80.00 | 1.19 / 3.76 / 32.50 | 22.11 / 19.74 / 82.50 | 2.67 / 5.19 / 27.50 | Handbook, không có số SVC2004 |
+| Ghép DTW + HMM | 11.19 / 16.08 / 90.00 | 0.02 / 0.38 / 7.50 | 7.34 / 8.94 / 40.00 | 0.24 / 1.43 / 10.00 | đội tốt nhất T1: 5.50 / 2.87 · T2: 6.90 / 3.02 |
+| Ghép DTW + HMM + toàn cục | 11.19 / 16.08 / 90.00 | 0.02 / 0.38 / 7.50 | 7.72 / 8.85 / 40.00 | 0.26 / 1.57 / 10.00 | như trên |
 
-**Tránh "tối ưu trên tập test":** 40 người vừa là toàn bộ dữ liệu vừa là tập báo cáo. Mọi lựa chọn
-(số trạng thái HMM, số đặc trưng toàn cục, trọng số fusion, cửa sổ DTW...) phải chọn bằng
-**cross-validation theo người**, ví dụ 4 fold × 10 người: chọn trên 30 người, báo cáo trên 10
-người còn lại, xoay vòng cho đủ 40. Cách khác: chọn trên Task 1 rồi áp dụng nguyên cho Task 2.
-Nếu chỉnh trực tiếp trên 40 người thì phải ghi rõ trong báo cáo là kết quả lạc quan.
+Tham số CV chọn được:
 
-**Khác biệt cần ghi trong báo cáo:** số của các đội là chương trình nộp mù (blind) trước khi thấy
-kết quả. Đồ án chạy sau khi biết dữ liệu nên chỉ "tương đương giao thức", không phải điều kiện
-thi giống hệt.
+- DTW Task 1: `hb12`, band 0.1; 3/4 fold dùng khoảng cách tới mẫu gần nhất (`min`), 1 fold dùng `mean3`.
+- DTW Task 2: `dxdy+p`, chủ yếu không ràng buộc band, `scoring = min`.
+- HMM Task 1: 4 trạng thái × 32 Gauss hoặc 2 × 64. HMM Task 2: cả 4 fold chọn 1 trạng thái × 64 Gauss.
+
+EER với **một ngưỡng chung** cho mọi người (khó hơn, gần triển khai thật hơn):
+
+| Hệ thống | T1 skilled / random | T2 skilled / random |
+|---|---|---|
+| DTW | 17.30 / 2.63 | 14.45 / 1.55 |
+| HMM | 26.34 / 10.95 | 18.20 / 4.90 |
+| Toàn cục | 31.40 / 8.58 | 39.08 / 33.35 |
+| Ghép DTW + HMM | 29.85 / 2.66 | 14.23 / 3.10 |
+
+Cột ngưỡng chung của bảng ghép kém tin cậy vì mỗi fold chuẩn hóa điểm theo thang riêng.
+
+### 6.2 Ablation đầu vào của DTW (skilled TB, %)
+
+| Bộ hàm | Task 1 | Task 2 |
+|---|---|---|
+| `xy` | 17.73 | 19.03 |
+| `dxdy` | 12.02 | 9.84 |
+| `xy+dxdy` | 11.79 | 10.49 |
+| `hb12` | **10.61** | 12.48 |
+| `hb14` (thêm áp lực) | – | 8.51 |
+| `dxdy+p` | – | **7.26** |
+| `dxdy+p+angle` | – | 9.78 |
+
+Giữ điểm nhấc bút tốt hơn bỏ: Task 1 `hb12` 10.61 so với 11.96; Task 2 `dxdy+p` 6.99 so với 7.42
+khi CV riêng từng biến thể. Kiểu đội 6 (`team6`) Task 2 skilled 9.12, kém bản `min` đang dùng ở
+bảng chính.
+
+### 6.3 Nhận xét
+
+- **DTW thắng HMM** trên cả hai task, skilled lẫn random. Khoảng cách lớn nhất ở Task 1 skilled
+  (10.61 so với 14.28). Khớp với việc chỉ có 5 mẫu đăng ký: so khớp với từng mẫu lợi hơn mô hình
+  thống kê.
+- **Skilled khó hơn random rất nhiều.** Random gần như tách được khi chấm ngưỡng riêng từng lượt.
+- **Áp lực giúp Task 2**; góc bút làm xấu đi, khớp nhận xét mục 5.3 rằng azimuth / altitude kém
+  ổn định trên bộ thu này.
+- **Ghép điểm không vượt DTW đơn.** CV thường dồn trọng số gần hết về DTW vì HMM đang yếu hơn
+  trên cả skilled lẫn random. Kỳ vọng Handbook (DTW mạnh skilled, HMM mạnh random, ghép bù nhau)
+  chưa hiện ra trên lần chạy này.
+- SD lớn và Max tới 90–92% giống bảng cuộc thi: vài người rất khó, kéo trung bình lên.
+
+### 6.4 So với bài báo: gần ở đâu, lệch ở đâu
+
+So với **40 người public** (mục 5.1), không so với tập 60 người ẩn (mục 5.2).
+
+**Gần:**
+
+- DTW Task 2 skilled 7.26% so với 6.96% của đội 6 — ô sát nhất.
+- HMM Task 2 skilled 8.96% cùng vùng đội 19a (8.90%), vẫn kém bản tốt nhất 6.90%.
+- HMM Task 1 skilled 14.28% gần 11.99% của đội 19.
+- Task 1, DTW mạnh hơn HMM trên skilled, giống bảng SVC2004 (5.50 so với 11.99).
+- Xu hướng skilled khó hơn random, SD lớn, Max cao.
+
+**Chưa gần:**
+
+- DTW Task 1 skilled 10.61% so với 5.50% của đội 6; nhóm đang ở khoảng đội giữa bảng.
+- Task 2, bài báo có HMM nhỉnh hơn DTW một chút (6.90 so với 6.96). Thực nghiệm nhóm vẫn để DTW đứng trên.
+- Random của mọi hệ thống nhóm thấp hơn bảng cuộc thi rất nhiều (DTW Task 1: 0.02 so với 3.65).
+  Ngưỡng chung đưa DTW Task 1 random về 2.63, gần 3.65 hơn, nhưng skilled lại xa hơn.
+- Bài báo: HMM mạnh nhất với random. Thực nghiệm này DTW vẫn tốt hơn HMM cả trên random.
+
+**Lý do lệch cần ghi trong báo cáo:**
+
+1. Số của các đội là chương trình nộp mù. Đồ án chạy sau khi đã biết dữ liệu, nên chỉ tương đương
+   giao thức.
+2. Ban tổ chức dùng chung một tập random cho mọi đội; tập đó không công bố. Nhóm sinh lại bằng
+   seed 2004, nên EER random không đặt cạnh số ~3% một cách chặt chẽ.
+3. DTW chưa phải bản gốc đội 6: bảng chính đang thắng nhờ khoảng cách mẫu gần nhất, còn `team6`
+   kém hơn. HMM dùng hiệp phương sai đường chéo và 5 mẫu; Task 2 CV chọn 1 trạng thái.
+4. Task 1 của nhóm còn thiếu so với đội thắng: chỉ `xy` cho skilled 17.73%.
+
+**Tránh "tối ưu trên tập test":** đã chọn tham số bằng CV 4 fold theo người. Nếu lấy bộ tham số
+tốt nhất trên cả 40 người thì kết quả sẽ lạc quan hơn số CV ở bảng 6.1.
+
+Kế hoạch gốc của mục này (điền bảng, CV theo người, ghi khác biệt với điều kiện thi) đã thực hiện
+xong với lần chạy 26/12/2026.
+
+### 6.5 Bản cải tiến (v2)
+
+Chạy đủ trên Kaggle ngày 28/12/2026 (`results/svc2004_20261228_1250_svc2004/`), cùng lượt thử và cùng 4 fold theo
+người với mục 6.1. Cấu hình chọn trên người train theo trung bình của EER skilled theo lượt và EER skilled ngưỡng
+chung (bản gốc chỉ dùng EER theo lượt). Ô ghi **TB / SD / Max** (EER %):
+
+| Hệ thống | T1 skilled | T1 random | T2 skilled | T2 random |
+|---|---|---|---|---|
+| DTW v2 | 8.92 / 13.08 / 82.50 | 0.18 / 1.20 / 10.00 | 6.37 / 9.29 / 47.50 | 0.19 / 1.17 / 7.50 |
+| HMM v2 | 13.49 / 16.94 / 80.00 | 0.22 / 1.31 / 10.00 | 8.87 / 8.87 / 50.00 | 0.14 / 1.09 / 10.00 |
+| **Ghép v2 (DTW + HMM)** | **8.77 / 13.69 / 80.00** | 0.06 / 0.65 / 7.50 | **5.43 / 8.28 / 40.00** | 0.07 / 0.75 / 7.50 |
+
+Thay đổi so với bản gốc: skilled TB kèm khoảng tin cậy 95% (bootstrap theo người), và EER skilled với một ngưỡng chung:
+
+| Hệ thống | T1 skilled TB | T1 ngưỡng chung | T2 skilled TB | T2 ngưỡng chung |
+|---|---|---|---|---|
+| DTW | −1.69 [−3.71, +0.11] | 17.30 → 15.90 | −0.89 [−1.83, −0.04] | 14.45 → 11.65 |
+| HMM | −0.78 [−3.06, +1.58] | 26.34 → 18.00 | −0.09 [−2.44, +2.16] | 18.20 → 13.58 |
+| Ghép DTW + HMM | −2.42 [−4.41, −0.71] | 29.85 → 14.87 | −1.91 [−3.41, −0.59] | 14.22 → 10.62 |
+
+**Nhận xét:**
+
+- Ghép v2 giảm rõ ở cả hai task (khoảng tin cậy không chứa 0) và có EER skilled thấp hơn DTW đơn, khác nhận xét về
+  bản gốc ở mục 6.3.
+- DTW v2 Task 1 và HMM v2 cả hai task: chưa kết luận được là giảm EER theo lượt. HMM v2 lợi chủ yếu ở ngưỡng chung.
+- Ngưỡng chung của ghép bản gốc kém tin cậy (mục 6.1). Mốc so công bằng hơn là DTW bản gốc: Task 1 17.30 → 14.87,
+  Task 2 14.45 → 10.62.
+- So với đội tốt nhất trên 40 người public (skilled TB): Task 1 8.77, vẫn kém 5.50 của đội 6; Task 2 5.43, thấp hơn
+  6.90 của đội 19. Không nên viết là "thắng" cuộc thi, vì các lý do ở mục 6.4 và hai điểm dưới đây.
+
+**Khác biệt cần ghi trong báo cáo:**
+
+1. Bản v2 học trọng số từ cả chữ ký giả skilled của người train; bản gốc chỉ dùng chúng để chọn tham số. Người trong
+   fold kiểm tra không được dùng để học.
+2. Các cấu hình ứng viên được nghĩ ra sau khi đã xem kết quả trên chính 40 người này, nên số v2 có thể hơi lạc quan.
+3. Lưới HMM v2 đã rút còn 8 trạng thái × 32 Gauss để kịp thời gian chạy.
+
+Cách làm chi tiết: `docs/huong-dan-code-svc2004.md` mục 6.1.

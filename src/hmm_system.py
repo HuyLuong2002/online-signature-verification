@@ -30,48 +30,14 @@ from typing import Sequence
 
 import numpy as np
 
-from .svc_data import Signatures, SvcSignature, load_svc
-from .time_functions import deriv
+from .svc_data import Signatures, SvcSignature, align, load_svc
+from .time_functions import handbook_functions
 
 EPS = 1e-8
 logging.getLogger("hmmlearn").setLevel(logging.ERROR)   # bỏ cảnh báo "Degenerate mixture covariance"
 
-
-# ---------------------------------------------------------------------------
-# Hàm thời gian theo Handbook ch.10
-# ---------------------------------------------------------------------------
-
-def align(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Trừ tâm khối rồi xoay sao cho góc tiếp tuyến trung bình bằng 0."""
-    x = x - x.mean()
-    y = y - y.mean()
-    dx, dy = np.diff(x), np.diff(y)
-    step = np.hypot(dx, dy)
-    moving = step > 0
-    if moving.any():
-        ang = np.arctan2(np.sin(np.arctan2(dy[moving], dx[moving])).mean(),
-                         np.cos(np.arctan2(dy[moving], dx[moving])).mean())
-        c, s = np.cos(-ang), np.sin(-ang)
-        x, y = c * x - s * y, s * x + c * y
-    return x, y
-
-
-def handbook_functions(sig: SvcSignature, use_pressure: bool = True) -> np.ndarray:
-    """(N, 14) với Task 2 hoặc (N, 12) khi không có / không dùng áp lực, chưa chuẩn hóa."""
-    x, y = align(sig.channel("x"), sig.channel("y"))
-    dx, dy = deriv(x), deriv(y)
-    v = np.hypot(dx, dy)
-    theta = np.unwrap(np.arctan2(dy, dx))
-    dtheta = deriv(theta)
-    rho = np.log(np.clip(v / (np.abs(dtheta) + EPS), 1e-3, 1e5))   # log bán kính cong
-    dv = deriv(v)
-    a = np.hypot(dv, v * dtheta)                                    # gia tốc tiếp tuyến + hướng tâm
-    funcs = [x, y]
-    if use_pressure and sig.has_pressure:
-        funcs.append(sig.channel("pressure"))
-    funcs += [theta, v, rho, a]
-    base = np.stack(funcs, axis=1)
-    return np.concatenate([base, np.stack([deriv(f) for f in base.T], axis=1)], axis=1)
+# Tương thích notebook cũ: align / handbook_functions từng nằm trong file này.
+__all__ = ["HMMVerifier", "align", "handbook_functions"]
 
 
 # ---------------------------------------------------------------------------
